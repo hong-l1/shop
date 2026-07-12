@@ -1,0 +1,143 @@
+syntax = "proto3";
+
+package user.v1;
+
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+option go_package = "shop/api/user/v1;v1";
+
+service UserService{
+  //用户登录
+  rpc Login (UserInfoLoginReq) returns (UserInfoLoginRes) {
+    option (google.api.http) = {
+      post: "/v1/user/login"
+      body: "*"
+    };
+  }
+  //用户注册
+  rpc UserRegister(UserRegisterReq)returns (UserRegisterRes){
+    option (google.api.http)={
+      post:"/v1/user/register"
+      body:"*"
+    };
+  }
+  // 微信登录
+  rpc WxLogin(WxLoginReq)returns(WxLoginRes) {
+    option (google.api.http)={
+      post:"/v1/user/wxlogin"
+      body:"*"
+    };
+  }
+  // 微信注册
+  rpc WxRegister(WxRegisterReq) returns (WxRegisterRes) {
+    option (google.api.http) = {
+      post: "/v1/user/wxregister"
+      body: "*"
+    };
+  }
+  // 修改密码
+  rpc UpdatePassword (UserInfoUpdatePasswordReq) returns (UserInfoUpdatePasswordRes) {
+    option (google.api.http)={
+      post:"/v1/user/updatepassword"
+      body:"*"
+    };
+  }
+  //修改用户信息
+  rpc UpdateInfo(UserInfoUpdateReq) returns(UserInfoUpdateRes) {
+    option (google.api.http) = {
+      post: "/v1/user/update"
+      body: "*"
+    };
+  }
+  // 查看用户信息
+  rpc GetUserInfo (UserInfoReq) returns (UserInfoRes) {
+    option (google.api.http) = {
+      get: "/v1/user/info/{id}"
+    };
+  }
+}
+
+message UserInfoLoginReq{
+  string name = 1 ;      // 用户名
+  string password =2 ;  // 密码
+}
+
+message UserInfoLoginRes{
+  string type = 1;      // token类型
+  string token = 2;     // token字符串
+  uint32 expire_in = 3;  // 过期时间(秒)
+}
+
+message UserRegisterReq{
+  string name = 1;          // 用户名
+  string password = 2;      // 密码
+  string avatar = 3;        // 头像
+  int32  sex = 4;            // 1男 0女
+  string secret_answer = 5; // 密保问题的答案
+}
+
+message UserRegisterRes{
+  int64 id =1;
+}
+
+message UserInfoUpdatePasswordReq{
+    int64 id =1;
+    string answer =2;
+    string password=3;
+}
+
+message UserInfoUpdatePasswordRes{
+  int64 id=1;
+}
+
+message UserInfoUpdateReq {
+  UserInfoBase user_info =1;
+}
+
+message UserInfoUpdateRes{
+  int64 id = 1;  // 用户ID
+}
+
+message UserInfoReq{
+  int64 id =1;
+}
+
+message UserInfoRes{
+  UserInfoBase user_info =1;
+}
+
+message UserInfoBase{
+  int64 id = 1; //用户id
+  string name = 2; //昵称
+  string avatar = 3; //头像
+  int32 sex = 4;// 男1 女0
+  string phone = 5; // 手机号
+}
+
+message WxLoginReq{
+  string code=1; // 登录凭证
+}
+
+message WxLoginRes {
+  string type = 1;      // token类型
+  string token = 2;     // token字符串
+  uint32 expire_in = 3;  // 过期时间(秒)
+  string open_id = 4;       // 用户唯一凭证
+  bool is_first_login = 5;   // 是否需要手机号授权
+  UserInfoBase user_info = 6; // 用户基础信息
+}
+
+message WxRegisterReq{
+  string code = 1;           // 登录凭证
+  string iv = 2;             // 初始向量
+  string encrypted_data = 3; // 加密的手机号数据
+  string nickname = 4;       // 用户昵称
+  string avatar = 5;         // 用户头像
+}
+
+message WxRegisterRes{
+  string type = 1;      // token类型
+  string token = 2;     // token字符串
+  uint32 expire_in = 3;  // 过期时间(秒)
+  UserInfoBase user_info = 4; // 用户基础信息
+}
