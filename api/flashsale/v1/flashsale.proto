@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package flashsale.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "shop/api/flashsale/v1;v1";
+
+service FlashSaleService {
+  rpc GetList (GetListReq) returns (GetListRes) {
+    option (google.api.http) = { get: "/v1/flashsale/goods" };
+  }
+  rpc GetDetail (GetDetailReq) returns (GetDetailRes) {
+    option (google.api.http) = { get: "/v1/flashsale/goods/{goods_id}" };
+  }
+  rpc CreateOrder (CreateOrderReq) returns (CreateOrderRes) {
+    option (google.api.http) = { post: "/v1/flashsale/order" body: "*" };
+  }
+  rpc GetResult (GetResultReq) returns (GetResultRes) {
+    option (google.api.http) = { get: "/v1/flashsale/result" };
+  }
+}
+
+message GetListReq { int64 activity_id = 1; }
+message GetListRes { repeated GoodsInfo items = 1; int32 total = 2; }
+
+message GetDetailReq { int64 goods_id = 1; int64 activity_id = 2; }
+message GetDetailRes { GoodsInfo goods_info = 1; int64 remain_seconds = 2; bool can_buy = 3; }
+
+message CreateOrderReq {
+  int64 goods_id    = 1;
+  int64 activity_id = 2;
+  int64 user_id     = 3;
+  int32 count       = 4;
+}
+message CreateOrderRes {
+  bool   success   = 1;
+  string message   = 2;
+  string order_no  = 3;
+  string result_id = 4;
+  int32  status    = 5;
+}
+
+message GetResultReq { string result_id = 1; int64 user_id = 2; }
+message GetResultRes {
+  int32  status     = 1;
+  string message    = 2;
+  string order_no   = 3;
+  int64  goods_id   = 4;
+  int64  pay_amount = 5;
+}
+
+message GoodsInfo {
+  int64  goods_id        = 1;
+  int64  activity_id     = 2;
+  string title           = 3;
+  string description     = 4;
+  int64  original_price  = 5;
+  int64  sale_price      = 6;
+  int32  total_stock     = 7;
+  int32  available_stock = 8;
+  int64  start_time      = 9;
+  int64  end_time        = 10;
+  int32  status          = 11;
+  string image_url       = 12;
+}

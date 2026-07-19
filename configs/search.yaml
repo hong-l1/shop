@@ -1,0 +1,21 @@
+server:
+  http:
+    addr: 0.0.0.0:8005
+    timeout: 1s
+  grpc:
+    addr: 0.0.0.0:9005
+    timeout: 1s
+data:
+  elasticsearch:
+    addr: "http://localhost:9200"
+    sniff: false
+    healthcheck: true
+    index: "goods"
+binlog:
+  server_id: 100
+  host: "43.142.57.35"
+  port: 13316
+  username: "root"
+  password: "root"
+  database: "shop"
+  table: "goods"

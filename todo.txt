@@ -1,0 +1,21 @@
+TODO
+====
+
+1. Kong 网关集成
+   - 外网 HTTP 请求走 Kong → JWT 插件鉴权 → 转发后端
+   - 移除各服务 JWTAuth 中间件（验证交给 Kong）
+   - 签发 JWT 逻辑保留在 service/userservice.go
+   - 内网 gRPC 服务间调用不走网关，直接调用
+
+2. 前端 Admin 后台 (gateway-admin)
+   - 调已有接口组合 (登录→上传→创建商品→管理订单→审批退款)
+
+3. Prometheus + Grafana 监控
+   - 各服务暴露 /metrics 端点 (Prometheus 格式)
+   - Counter: http_request_total, grpc_request_total, 错误数
+   - Gauge: 活跃请求数、服务健康状态
+   - Grafana Dashboard: QPS、延迟、错误率、服务健康
+
+4. 单元测试 / 集成测试
+   - 各服务 biz 层单测
+   - 核心链路集成测试 (注册→浏览→加购→领券→下单→支付→发货→收货)

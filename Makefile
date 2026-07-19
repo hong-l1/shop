@@ -1,6 +1,7 @@
 GOHOSTOS:=$(shell go env GOHOSTOS)
 GOPATH:=$(shell go env GOPATH)
 VERSION=$(shell git describe --tags --always)
+API_PROTO_FILES=api/user/v1/user_error.proto
 
 .PHONY: init
 # init env
@@ -29,6 +30,13 @@ generate:
 	go generate ./...
 	go mod tidy
 
+.PHONY: errors
+errors :
+	protoc --proto_path=. \
+             --proto_path=./third_party \
+             --go_out=paths=source_relative:. \
+             --go-errors_out=paths=source_relative:. \
+             $(API_PROTO_FILES)
 .PHONY: all
 # generate all
 all:

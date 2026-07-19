@@ -1,0 +1,118 @@
+syntax = "proto3";
+
+package interaction.v1;
+
+import "google/api/annotations.proto";
+option go_package = "shop/api/interaction/v1;v1";
+
+service InteractionService {
+  // 点赞/收藏 切换（幂等：有则取消，无则创建）
+  rpc Toggle (ToggleReq) returns (ToggleRes) {
+    option (google.api.http) = {
+      post: "/v1/interaction/toggle"
+      body: "*"
+    };
+  }
+  // 点赞/收藏 列表
+  rpc ListToggles (ListTogglesReq) returns (ListTogglesRes) {
+    option (google.api.http) = {
+      get: "/v1/interaction/toggles"
+    };
+  }
+
+  // 发表评论
+  rpc CreateComment (CreateCommentReq) returns (CreateCommentRes) {
+    option (google.api.http) = {
+      post: "/v1/interaction/comment"
+      body: "*"
+    };
+  }
+  // 删除评论
+  rpc DeleteComment (DeleteCommentReq) returns (DeleteCommentRes) {
+    option (google.api.http) = {
+      delete: "/v1/interaction/comment/{id}"
+    };
+  }
+  // 评论列表
+  rpc ListComments (ListCommentsReq) returns (ListCommentsRes) {
+    option (google.api.http) = {
+      get: "/v1/interaction/comments/{obj_id}"
+    };
+  }
+}
+
+// ============ Toggle ============
+
+message ToggleReq {
+  int64 obj_id   = 1;
+  int32 obj_type = 2;  // 1=商品 2=文章
+  int32 action   = 3;  // 1=点赞 2=收藏
+}
+
+message ToggleRes {
+  bool active = 1;  // true=已操作 false=已取消
+}
+
+message ListTogglesReq {
+  int32 action    = 1;  // 1=点赞 2=收藏
+  int32 obj_type  = 2;
+  int32 page      = 3;
+  int32 page_size = 4;
+}
+
+message ListTogglesRes {
+  repeated ToggleInfo items = 1;
+  int32 total = 2;
+}
+
+message ToggleInfo {
+  int64 id         = 1;
+  int64 user_id    = 2;
+  int64 obj_id     = 3;
+  int32 obj_type   = 4;
+  int32 action     = 5;
+  int64 created_at = 6;
+}
+
+// ============ 评论 ============
+
+message CreateCommentReq {
+  int64  obj_id    = 1;
+  int32  obj_type  = 2;
+  string content   = 3;
+  int64  parent_id = 4;
+}
+
+message CreateCommentRes {
+  int64 id = 1;
+}
+
+message DeleteCommentReq {
+  int64 id = 1;
+}
+
+message DeleteCommentRes {}
+
+message ListCommentsReq {
+  int64 obj_id    = 1;
+  int32 obj_type  = 2;
+  int32 page      = 3;
+  int32 page_size = 4;
+}
+
+message ListCommentsRes {
+  repeated CommentInfo items = 1;
+  int32 total = 2;
+}
+
+message CommentInfo {
+  int64  id          = 1;
+  int64  user_id     = 2;
+  string user_name   = 3;
+  string user_avatar = 4;
+  string content     = 5;
+  int64  parent_id   = 6;
+  int64  like_count  = 7;
+  int64  reply_count = 8;
+  int64  created_at  = 9;
+}

@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package user.v1;
+
+option go_package = "shop/api/user/v1;v1";
+
+// UserRegisteredEvent is published to Kafka when a new user registers.
+message UserRegisteredEvent {
+  int64  user_id   = 1;
+  string user_name = 2;
+  int64  timestamp = 3;
+}

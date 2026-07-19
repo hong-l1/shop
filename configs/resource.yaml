@@ -1,0 +1,17 @@
+server:
+  http:
+    addr: "0.0.0.0:8004"
+  grpc:
+    addr: "0.0.0.0:9004"
+
+data:
+  database:
+    driver: mysql
+    source: root:root@tcp(43.142.57.35:13316)/shop_resource?parseTime=True&loc=Local
+
+qiniu:
+  accessKey: BIWKkyBa1iJ-NEVPx0rSj4ol0fJBrF_F8rSPoiL8
+  secretKey: OCUZEvmfyZ-_aThggjeAtCau_g2Mfzq8gPUnHYN7
+  bucket: my-shop-goods
+  domain: tibjniq5g.hn-bkt.clouddn.com
+  expireTime: 3600  # 签名URL过期秒数

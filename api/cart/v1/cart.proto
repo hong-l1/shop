@@ -1,0 +1,129 @@
+syntax = "proto3";
+
+package cart.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "shop/api/cart/v1;v1";
+
+// ============================================================================
+// CartService — 购物车
+// ============================================================================
+service CartService {
+  // 加入购物车
+  rpc AddItem (AddItemReq) returns (AddItemRes) {
+    option (google.api.http) = {
+      post: "/v1/cart/items"
+      body: "*"
+    };
+  }
+  // 更新购物车项（数量 / 选中状态）
+  rpc UpdateItem (UpdateItemReq) returns (UpdateItemRes) {
+    option (google.api.http) = {
+      put: "/v1/cart/items/{id}"
+      body: "*"
+    };
+  }
+  // 删除购物车项
+  rpc DeleteItem (DeleteItemReq) returns (DeleteItemRes) {
+    option (google.api.http) = {
+      delete: "/v1/cart/items/{id}"
+    };
+  }
+  // 购物车列表
+  rpc GetCart (GetCartReq) returns (GetCartRes) {
+    option (google.api.http) = {
+      get: "/v1/cart"
+    };
+  }
+  // 全选 / 取消全选
+  rpc SelectAll (SelectAllReq) returns (SelectAllRes) {
+    option (google.api.http) = {
+      post: "/v1/cart/select-all"
+      body: "*"
+    };
+  }
+  // 清除已选商品
+  rpc ClearSelected (ClearSelectedReq) returns (ClearSelectedRes) {
+    option (google.api.http) = {
+      post: "/v1/cart/clear-selected"
+      body: "*"
+    };
+  }
+}
+
+// ============================================================================
+// 请求 / 响应
+// ============================================================================
+
+message AddItemReq {
+  int64  goods_id     = 1;  // 商品ID
+  int64  sku_id       = 2;  // 规格SKU ID
+  int32  count        = 3;  // 数量
+  string goods_name   = 4;  // 商品名称（冗余）
+  string goods_image  = 5;  // 商品封面图（冗余）
+  int64  price        = 6;  // 加入时单价（分）
+  int64  user_id      = 7;  // 用户ID
+}
+
+message AddItemRes {
+  int64 id = 1;
+}
+
+message UpdateItemReq {
+  int64  id        = 1;  // 购物车项ID
+  int32  count     = 2;  // 新数量
+  bool   selected  = 3;  // 是否选中
+}
+
+message UpdateItemRes {}
+
+message DeleteItemReq {
+  int64 id = 1;
+}
+
+message DeleteItemRes {}
+
+message GetCartReq {
+  int64 user_id = 1;  // 用户ID
+}
+
+message GetCartRes {
+  repeated CartItem items = 1;
+  int32  total_count      = 2;  // 商品种类数
+  int32  selected_count   = 3;  // 已选种类数
+  int64  total_price      = 4;  // 已选商品总金额（分）
+}
+
+message SelectAllReq {
+  int64 user_id   = 1;  // 用户ID
+  bool  selected  = 2;  // true=全选 false=全不选
+}
+
+message SelectAllRes {}
+
+message ClearSelectedReq {
+  int64 user_id = 1;  // 用户ID
+}
+
+message ClearSelectedRes {
+  int32 deleted_count = 1;  // 清除数量
+}
+
+// ============================================================================
+// 领域模型
+// ============================================================================
+
+message CartItem {
+  int64  id           = 1;
+  int64  user_id      = 2;
+  int64  goods_id     = 3;
+  string goods_name   = 4;   // 商品名称（冗余）
+  string goods_image  = 5;   // 封面图（冗余）
+  int64  sku_id       = 6;   // 规格SKU ID
+  int32  count        = 7;   // 数量
+  int64  price        = 8;   // 加入时单价（分）
+  bool   selected     = 9;   // 是否选中
+  int64  created_at   = 10;  // 加入时间(unix毫秒)
+  int64  updated_at   = 11;  // 更新时间(unix毫秒)
+}

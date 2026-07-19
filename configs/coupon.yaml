@@ -1,0 +1,16 @@
+server:
+  http:
+    addr: 0.0.0.0:8007
+    timeout: 1s
+  grpc:
+    addr: 0.0.0.0:9007
+    timeout: 1s
+data:
+  database:
+    driver: mysql
+    source: root:root@tcp(43.142.57.35:13316)/shop_coupon?parseTime=True&loc=Local
+kafka:
+  brokers:
+    - "43.142.57.35:9092"
+  topic: "user.registered"
+  group_id: "coupon-consumer"

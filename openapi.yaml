@@ -6,20 +6,16 @@ info:
     title: ""
     version: 0.0.1
 paths:
-    /v1/todos/create:
+    /v1/aftersale/refund:
         post:
             tags:
-                - TodoService
-            description: |-
-                CreateTodo creates a new todo item and returns the persisted record
-                 with the server-assigned id, create_time, and update_time populated.
-                 Returns INVALID_ARGUMENT if the request payload fails validation.
-            operationId: TodoService_CreateTodo
+                - AftersaleService
+            operationId: AftersaleService_CreateRefund
             requestBody:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/todo.v1.Todo'
+                            $ref: '#/components/schemas/aftersale.v1.CreateRefundReq'
                 required: true
             responses:
                 "200":
@@ -27,54 +23,166 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/todo.v1.Todo'
-    /v1/todos/list:
+                                $ref: '#/components/schemas/aftersale.v1.CreateRefundRes'
+    /v1/aftersale/refund/{id}:
         get:
             tags:
-                - TodoService
-            description: |-
-                ListTodos returns a page of todo items, optionally filtered and ordered.
-                 Use the next_page_token from TodoSet to retrieve subsequent pages.
-                 Returns INVALID_ARGUMENT if filter, order_by, or page_token are malformed.
-            operationId: TodoService_ListTodos
+                - AftersaleService
+            operationId: AftersaleService_GetRefund
             parameters:
-                - name: pageSize
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/aftersale.v1.GetRefundRes'
+    /v1/aftersale/refund/{id}/approve:
+        post:
+            tags:
+                - AftersaleService
+            operationId: AftersaleService_ApproveRefund
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/aftersale.v1.ApproveRefundReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/aftersale.v1.ApproveRefundRes'
+    /v1/aftersale/refund/{id}/complete:
+        post:
+            tags:
+                - AftersaleService
+            operationId: AftersaleService_CompleteRefund
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/aftersale.v1.CompleteRefundReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/aftersale.v1.CompleteRefundRes'
+    /v1/aftersale/refund/{id}/reject:
+        post:
+            tags:
+                - AftersaleService
+            operationId: AftersaleService_RejectRefund
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/aftersale.v1.RejectRefundReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/aftersale.v1.RejectRefundRes'
+    /v1/aftersale/refund/{id}/return:
+        post:
+            tags:
+                - AftersaleService
+            operationId: AftersaleService_ReturnGoods
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/aftersale.v1.ReturnGoodsReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/aftersale.v1.ReturnGoodsRes'
+    /v1/aftersale/refunds:
+        get:
+            tags:
+                - AftersaleService
+            operationId: AftersaleService_ListRefunds
+            parameters:
+                - name: page
                   in: query
-                  description: |-
-                    Optional. Maximum number of todo items to return in a single page.
-                     The server may apply a default and a maximum when unset or out of range.
                   schema:
                     type: integer
                     format: int32
-                - name: pageToken
+                - name: pageSize
                   in: query
-                  description: |-
-                    Optional. Token from a previous response's next_page_token used to fetch
-                     the next page. Leave empty to request the first page.
+                  schema:
+                    type: integer
+                    format: int32
+                - name: userId
+                  in: query
                   schema:
                     type: string
-                - name: filter
+                - name: orderId
                   in: query
-                  description: |-
-                    Optional. The standard list filter.
-                     Supported fields:
-                        * `title` (i.e. `title:"bug"`)
-                        * `content` (i.e. `content:"docs"`)
-                        * `completed` (i.e. `completed` or `NOT completed`)
-                        * `create_time` range (i.e. `create_time>="2026-01-01T00:00:00Z"`)
                   schema:
                     type: string
-                - name: orderBy
+                - name: status
                   in: query
-                  description: |-
-                    Optional. A comma-separated list of fields to order by.
-                     Supported fields:
-                        * `id`
-                        * `title`
-                        * `create_time`
-                        * `update_time`
-                     Append ` desc` to a field for descending order, e.g. `create_time desc`.
-                     Defaults to ascending order when no direction is supplied.
+                  schema:
+                    type: integer
+                    format: enum
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/aftersale.v1.ListRefundsRes'
+    /v1/cart:
+        get:
+            tags:
+                - CartService
+            description: 购物车列表
+            operationId: CartService_GetCart
+            parameters:
+                - name: userId
+                  in: query
                   schema:
                     type: string
             responses:
@@ -83,22 +191,18 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/todo.v1.TodoSet'
-    /v1/todos/sync:
+                                $ref: '#/components/schemas/cart.v1.GetCartRes'
+    /v1/cart/clear-selected:
         post:
             tags:
-                - TodoService
-            description: |-
-                SyncTodos opens a bidirectional stream for two-way synchronization.
-                 The client sends SyncTodoRequest messages describing local changes, and
-                 the server pushes back TodoEvent messages reflecting the resulting state.
-                 The stream stays open until either side closes it.
-            operationId: TodoService_SyncTodos
+                - CartService
+            description: 清除已选商品
+            operationId: CartService_ClearSelected
             requestBody:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/todo.v1.SyncTodoRequest'
+                            $ref: '#/components/schemas/cart.v1.ClearSelectedReq'
                 required: true
             responses:
                 "200":
@@ -106,32 +210,43 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/todo.v1.TodoEvent'
-    /v1/todos/update:
+                                $ref: '#/components/schemas/cart.v1.ClearSelectedRes'
+    /v1/cart/items:
+        post:
+            tags:
+                - CartService
+            description: 加入购物车
+            operationId: CartService_AddItem
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/cart.v1.AddItemReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/cart.v1.AddItemRes'
+    /v1/cart/items/{id}:
         put:
             tags:
-                - TodoService
-            description: |-
-                UpdateTodo applies a partial update to an existing todo item using a
-                 FieldMask. Only the fields listed in update_mask are overwritten; all
-                 other fields are left unchanged.
-                 Returns NOT_FOUND if the target todo does not exist, or
-                 INVALID_ARGUMENT if update_mask references unknown fields.
-            operationId: TodoService_UpdateTodo
+                - CartService
+            description: 更新购物车项（数量 / 选中状态）
+            operationId: CartService_UpdateItem
             parameters:
-                - name: updateMask
-                  in: query
-                  description: |-
-                    Set of field paths in todo to overwrite. Fields not listed are left
-                     unchanged. Use a single path of `*` to replace every mutable field.
+                - name: id
+                  in: path
+                  required: true
                   schema:
                     type: string
-                    format: field-mask
             requestBody:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/todo.v1.Todo'
+                            $ref: '#/components/schemas/cart.v1.UpdateItemReq'
                 required: true
             responses:
                 "200":
@@ -139,38 +254,148 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/todo.v1.Todo'
-    /v1/todos/watch:
+                                $ref: '#/components/schemas/cart.v1.UpdateItemRes'
+        delete:
+            tags:
+                - CartService
+            description: 删除购物车项
+            operationId: CartService_DeleteItem
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/cart.v1.DeleteItemRes'
+    /v1/cart/select-all:
+        post:
+            tags:
+                - CartService
+            description: 全选 / 取消全选
+            operationId: CartService_SelectAll
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/cart.v1.SelectAllReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/cart.v1.SelectAllRes'
+    /v1/coupon:
+        post:
+            tags:
+                - CouponService
+            description: 创建优惠券模板
+            operationId: CouponService_CreateCoupon
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/coupon.v1.CreateCouponReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/coupon.v1.CreateCouponRes'
+    /v1/coupon/{id}:
         get:
             tags:
-                - TodoService
-            description: |-
-                WatchTodos opens a server-side stream that emits a TodoEvent for every
-                 create, update, or delete that matches the supplied filter and ordering.
-                 The stream remains open until the client cancels or the server terminates it.
-            operationId: TodoService_WatchTodos
+                - CouponService
+            description: 优惠券模板详情
+            operationId: CouponService_GetCoupon
             parameters:
-                - name: pageSize
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/coupon.v1.GetCouponRes'
+        put:
+            tags:
+                - CouponService
+            description: 更新优惠券模板
+            operationId: CouponService_UpdateCoupon
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/coupon.v1.UpdateCouponReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/coupon.v1.UpdateCouponRes'
+        delete:
+            tags:
+                - CouponService
+            description: 删除优惠券模板
+            operationId: CouponService_DeleteCoupon
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/coupon.v1.DeleteCouponRes'
+    /v1/coupons:
+        get:
+            tags:
+                - CouponService
+            description: 优惠券模板列表
+            operationId: CouponService_ListCoupons
+            parameters:
+                - name: page
                   in: query
-                  description: |-
-                    Optional. Maximum number of todo items returned in the initial snapshot
-                     before live events begin streaming.
                   schema:
                     type: integer
                     format: int32
-                - name: pageToken
+                - name: pageSize
                   in: query
-                  description: Optional. Page token used to resume from a prior snapshot.
                   schema:
-                    type: string
-                - name: filter
+                    type: integer
+                    format: int32
+                - name: type
                   in: query
-                  description: Optional. List filter expression. Same syntax as ListTodosRequest.filter.
                   schema:
-                    type: string
-                - name: orderBy
+                    type: integer
+                    format: enum
+                - name: goodsId
                   in: query
-                  description: Optional. Order specification. Same syntax as ListTodosRequest.order_by.
                   schema:
                     type: string
             responses:
@@ -179,19 +404,222 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/todo.v1.TodoEvent'
-    /v1/todos/{id}:
+                                $ref: '#/components/schemas/coupon.v1.ListCouponsRes'
+    /v1/flashsale/goods:
         get:
             tags:
-                - TodoService
-            description: |-
-                GetTodo returns a single todo item by its id.
-                 Returns NOT_FOUND if no todo exists with the supplied id.
-            operationId: TodoService_GetTodo
+                - FlashSaleService
+            operationId: FlashSaleService_GetList
+            parameters:
+                - name: activityId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/flashsale.v1.GetListRes'
+    /v1/flashsale/goods/{goodsId}:
+        get:
+            tags:
+                - FlashSaleService
+            operationId: FlashSaleService_GetDetail
+            parameters:
+                - name: goodsId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: activityId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/flashsale.v1.GetDetailRes'
+    /v1/flashsale/order:
+        post:
+            tags:
+                - FlashSaleService
+            operationId: FlashSaleService_CreateOrder
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/flashsale.v1.CreateOrderReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/flashsale.v1.CreateOrderRes'
+    /v1/flashsale/result:
+        get:
+            tags:
+                - FlashSaleService
+            operationId: FlashSaleService_GetResult
+            parameters:
+                - name: resultId
+                  in: query
+                  schema:
+                    type: string
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/flashsale.v1.GetResultRes'
+    /v1/goods:
+        get:
+            tags:
+                - GoodsService
+            description: 商品列表
+            operationId: GoodsService_ListGoods
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: categoryId
+                  in: query
+                  schema:
+                    type: string
+                - name: keyword
+                  in: query
+                  schema:
+                    type: string
+                - name: sort
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/goods.v1.ListGoodsRes'
+        post:
+            tags:
+                - GoodsService
+            description: 创建商品
+            operationId: GoodsService_CreateGoods
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/goods.v1.CreateGoodsReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/goods.v1.CreateGoodsRes'
+    /v1/goods/categories:
+        get:
+            tags:
+                - GoodsService
+            description: 分类列表（按层级筛选，parent_id=0 查一级）
+            operationId: GoodsService_ListCategories
+            parameters:
+                - name: parentId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/goods.v1.ListCategoriesRes'
+    /v1/goods/categories/all:
+        get:
+            tags:
+                - GoodsService
+            description: 全部分类树
+            operationId: GoodsService_GetAllCategories
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/goods.v1.GetAllCategoriesRes'
+    /v1/goods/category:
+        post:
+            tags:
+                - GoodsService
+            description: 创建分类
+            operationId: GoodsService_CreateCategory
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/goods.v1.CreateCategoryReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/goods.v1.CreateCategoryRes'
+    /v1/goods/category/{id}:
+        put:
+            tags:
+                - GoodsService
+            description: 修改分类
+            operationId: GoodsService_UpdateCategory
             parameters:
                 - name: id
                   in: path
-                  description: Unique identifier of the todo item to retrieve.
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/goods.v1.UpdateCategoryReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/goods.v1.UpdateCategoryRes'
+        delete:
+            tags:
+                - GoodsService
+            description: 删除分类
+            operationId: GoodsService_DeleteCategory
+            parameters:
+                - name: id
+                  in: path
                   required: true
                   schema:
                     type: string
@@ -201,25 +629,608 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/todo.v1.Todo'
+                                $ref: '#/components/schemas/goods.v1.DeleteCategoryRes'
+    /v1/goods/image:
+        post:
+            tags:
+                - GoodsService
+            description: 上传商品图片
+            operationId: GoodsService_CreateImage
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/goods.v1.CreateImageReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/goods.v1.CreateImageRes'
+    /v1/goods/image/{id}:
         delete:
             tags:
-                - TodoService
-            description: |-
-                DeleteTodo permanently removes a todo item by its id.
-                 Returns NOT_FOUND if no todo exists with the supplied id.
-            operationId: TodoService_DeleteTodo
+                - GoodsService
+            description: 删除商品图片
+            operationId: GoodsService_DeleteImage
             parameters:
                 - name: id
                   in: path
-                  description: Unique identifier of the todo item to delete.
                   required: true
                   schema:
                     type: string
             responses:
                 "200":
                     description: OK
-                    content: {}
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/goods.v1.DeleteImageRes'
+    /v1/goods/{goodsId}/images:
+        get:
+            tags:
+                - GoodsService
+            description: 商品图片列表
+            operationId: GoodsService_ListImages
+            parameters:
+                - name: goodsId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/goods.v1.ListImagesRes'
+    /v1/goods/{id}:
+        get:
+            tags:
+                - GoodsService
+            description: 商品详情
+            operationId: GoodsService_GetGoods
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/goods.v1.GetGoodsRes'
+        put:
+            tags:
+                - GoodsService
+            description: 修改商品
+            operationId: GoodsService_UpdateGoods
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/goods.v1.UpdateGoodsReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/goods.v1.UpdateGoodsRes'
+        delete:
+            tags:
+                - GoodsService
+            description: 删除商品
+            operationId: GoodsService_DeleteGoods
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/goods.v1.DeleteGoodsRes'
+    /v1/interaction/comment:
+        post:
+            tags:
+                - InteractionService
+            description: 发表评论
+            operationId: InteractionService_CreateComment
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/interaction.v1.CreateCommentReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/interaction.v1.CreateCommentRes'
+    /v1/interaction/comment/{id}:
+        delete:
+            tags:
+                - InteractionService
+            description: 删除评论
+            operationId: InteractionService_DeleteComment
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/interaction.v1.DeleteCommentRes'
+    /v1/interaction/comments/{objId}:
+        get:
+            tags:
+                - InteractionService
+            description: 评论列表
+            operationId: InteractionService_ListComments
+            parameters:
+                - name: objId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: objType
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/interaction.v1.ListCommentsRes'
+    /v1/interaction/toggle:
+        post:
+            tags:
+                - InteractionService
+            description: 点赞/收藏 切换（幂等：有则取消，无则创建）
+            operationId: InteractionService_Toggle
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/interaction.v1.ToggleReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/interaction.v1.ToggleRes'
+    /v1/interaction/toggles:
+        get:
+            tags:
+                - InteractionService
+            description: 点赞/收藏 列表
+            operationId: InteractionService_ListToggles
+            parameters:
+                - name: action
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: objType
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/interaction.v1.ListTogglesRes'
+    /v1/order:
+        post:
+            tags:
+                - OrderService
+            operationId: OrderService_CreateOrder
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/order.v1.CreateOrderReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/order.v1.CreateOrderRes'
+    /v1/order/pay-callback:
+        get:
+            tags:
+                - OrderService
+            operationId: OrderService_PayCallback
+            parameters:
+                - name: orderNo
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: string
+                - name: payNumber
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/order.v1.PayCallbackRes'
+    /v1/order/{id}:
+        get:
+            tags:
+                - OrderService
+            operationId: OrderService_GetOrder
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/order.v1.GetOrderRes'
+    /v1/order/{id}/cancel:
+        post:
+            tags:
+                - OrderService
+            operationId: OrderService_CancelOrder
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/order.v1.CancelOrderReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/order.v1.CancelOrderRes'
+    /v1/order/{id}/pay:
+        post:
+            tags:
+                - OrderService
+            operationId: OrderService_PayOrder
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/order.v1.PayOrderReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/order.v1.PayOrderRes'
+    /v1/order/{id}/receive:
+        post:
+            tags:
+                - OrderService
+            operationId: OrderService_ReceiveOrder
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/order.v1.ReceiveOrderReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/order.v1.ReceiveOrderRes'
+    /v1/order/{id}/ship:
+        post:
+            tags:
+                - OrderService
+            operationId: OrderService_ShipOrder
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/order.v1.ShipOrderReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/order.v1.ShipOrderRes'
+    /v1/orders:
+        get:
+            tags:
+                - OrderService
+            operationId: OrderService_ListOrders
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: number
+                  in: query
+                  schema:
+                    type: string
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+                - name: payType
+                  in: query
+                  schema:
+                    type: integer
+                    format: enum
+                - name: status
+                  in: query
+                  schema:
+                    type: integer
+                    format: enum
+                - name: consigneePhone
+                  in: query
+                  schema:
+                    type: string
+                - name: priceMin
+                  in: query
+                  schema:
+                    type: string
+                - name: priceMax
+                  in: query
+                  schema:
+                    type: string
+                - name: createdAtStart
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+                - name: createdAtEnd
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/order.v1.ListOrdersRes'
+    /v1/search/goods:
+        get:
+            tags:
+                - SearchService
+            description: 搜索商品
+            operationId: SearchService_SearchGoods
+            parameters:
+                - name: keyword
+                  in: query
+                  schema:
+                    type: string
+                - name: categoryId
+                  in: query
+                  schema:
+                    type: string
+                - name: priceMin
+                  in: query
+                  schema:
+                    type: string
+                - name: priceMax
+                  in: query
+                  schema:
+                    type: string
+                - name: sort
+                  in: query
+                  schema:
+                    type: string
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/search.v1.SearchGoodsRes'
+    /v1/user-coupons:
+        get:
+            tags:
+                - UserCouponService
+            description: 用户优惠券列表
+            operationId: UserCouponService_ListUserCoupons
+            parameters:
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: integer
+                    format: enum
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/coupon.v1.ListUserCouponsRes'
+        post:
+            tags:
+                - UserCouponService
+            description: 用户领取优惠券
+            operationId: UserCouponService_Receive
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/coupon.v1.ReceiveCouponReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/coupon.v1.ReceiveCouponRes'
+    /v1/user-coupons/available-count:
+        get:
+            tags:
+                - UserCouponService
+            description: 可用优惠券数量
+            operationId: UserCouponService_CountAvailable
+            parameters:
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/coupon.v1.CountAvailableRes'
+    /v1/user-coupons/{id}/use:
+        post:
+            tags:
+                - UserCouponService
+            description: 使用优惠券（下单时）
+            operationId: UserCouponService_Use
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/coupon.v1.UseCouponReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/coupon.v1.UseCouponRes'
     /v1/user/info/{id}:
         get:
             tags:
@@ -315,125 +1326,1061 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/user.v1.UserInfoUpdatePasswordRes'
-    /v1/user/wxlogin:
-        post:
-            tags:
-                - UserService
-            description: 微信登录
-            operationId: UserService_WxLogin
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/user.v1.WxLoginReq'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/user.v1.WxLoginRes'
-    /v1/user/wxregister:
-        post:
-            tags:
-                - UserService
-            description: 微信注册
-            operationId: UserService_WxRegister
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/user.v1.WxRegisterReq'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/user.v1.WxRegisterRes'
 components:
     schemas:
-        todo.v1.SyncTodoRequest:
-            type: object
-            properties:
-                action:
-                    type: string
-                    description: The operation to perform. One of `create`, `update`, or `delete`.
-                todo:
-                    allOf:
-                        - $ref: '#/components/schemas/todo.v1.Todo'
-                    description: Payload for `create` and `update` actions. Ignored for `delete`.
-                id:
-                    type: string
-                    description: Identifier of the target todo. Required for `delete` and `update`.
-                updateMask:
-                    type: string
-                    description: |-
-                        Field mask used by `update` actions to limit which fields are overwritten.
-                         Ignored for `create` and `delete`.
-                    format: field-mask
-            description: |-
-                SyncTodoRequest is a single client message in the SyncTodos bidirectional
-                 stream. The action field selects which operation to perform on the server.
-        todo.v1.Todo:
+        aftersale.v1.ApproveRefundReq:
             type: object
             properties:
                 id:
                     type: string
-                    description: Server-assigned unique identifier. Read-only on create.
-                title:
-                    type: string
-                    description: Short human-readable title.
-                content:
-                    type: string
-                    description: Detailed description or notes for the todo item.
-                completed:
-                    type: boolean
-                    description: Whether the todo item has been completed.
-                createTime:
-                    type: string
-                    description: Time at which the todo item was created. Server-assigned, read-only.
-                    format: date-time
-                updateTime:
-                    type: string
-                    description: Time at which the todo item was last modified. Server-assigned, read-only.
-                    format: date-time
-            description: Todo is the canonical representation of a todo item.
-        todo.v1.TodoEvent:
+        aftersale.v1.ApproveRefundRes:
+            type: object
+            properties: {}
+        aftersale.v1.CompleteRefundReq:
             type: object
             properties:
-                action:
+                id:
                     type: string
-                    description: The change that occurred. One of `created`, `updated`, or `deleted`.
-                todo:
-                    allOf:
-                        - $ref: '#/components/schemas/todo.v1.Todo'
-                    description: |-
-                        The todo item after the change. For `deleted` events only the id field
-                         is guaranteed to be populated.
-                eventTime:
-                    type: string
-                    description: Time at which the change was observed by the server.
-                    format: date-time
-            description: |-
-                TodoEvent is a server-sent message describing a change to a todo item.
-                 It is emitted by both WatchTodos and SyncTodos streams.
-        todo.v1.TodoSet:
+        aftersale.v1.CompleteRefundRes:
+            type: object
+            properties: {}
+        aftersale.v1.CreateRefundReq:
             type: object
             properties:
-                todos:
+                orderId:
+                    type: string
+                goodsId:
+                    type: string
+                reason:
+                    type: string
+                amount:
+                    type: string
+                userId:
+                    type: string
+        aftersale.v1.CreateRefundRes:
+            type: object
+            properties:
+                id:
+                    type: string
+        aftersale.v1.GetRefundRes:
+            type: object
+            properties:
+                refund:
+                    $ref: '#/components/schemas/aftersale.v1.RefundInfo'
+        aftersale.v1.ListRefundsRes:
+            type: object
+            properties:
+                items:
                     type: array
                     items:
-                        $ref: '#/components/schemas/todo.v1.Todo'
-                    description: The page of todo items in the order requested by ListTodosRequest.order_by.
-                nextPageToken:
+                        $ref: '#/components/schemas/aftersale.v1.RefundInfo'
+                total:
+                    type: integer
+                    format: int32
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
+        aftersale.v1.RefundInfo:
+            type: object
+            properties:
+                id:
                     type: string
-                    description: |-
-                        Token used to retrieve the next page via ListTodosRequest.page_token.
-                         Empty when there are no more results.
-            description: TodoSet is a paginated collection of todo items returned by ListTodos.
+                orderId:
+                    type: string
+                userId:
+                    type: string
+                goodsId:
+                    type: string
+                reason:
+                    type: string
+                amount:
+                    type: string
+                status:
+                    type: integer
+                    format: enum
+                rejectReason:
+                    type: string
+                returnTracking:
+                    type: string
+                returnCarrier:
+                    type: string
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
+                approvedAt:
+                    type: string
+                returnedAt:
+                    type: string
+                completedAt:
+                    type: string
+        aftersale.v1.RejectRefundReq:
+            type: object
+            properties:
+                id:
+                    type: string
+                reason:
+                    type: string
+        aftersale.v1.RejectRefundRes:
+            type: object
+            properties: {}
+        aftersale.v1.ReturnGoodsReq:
+            type: object
+            properties:
+                id:
+                    type: string
+                trackingNo:
+                    type: string
+                carrier:
+                    type: string
+        aftersale.v1.ReturnGoodsRes:
+            type: object
+            properties: {}
+        cart.v1.AddItemReq:
+            type: object
+            properties:
+                goodsId:
+                    type: string
+                skuId:
+                    type: string
+                count:
+                    type: integer
+                    format: int32
+                goodsName:
+                    type: string
+                goodsImage:
+                    type: string
+                price:
+                    type: string
+                userId:
+                    type: string
+        cart.v1.AddItemRes:
+            type: object
+            properties:
+                id:
+                    type: string
+        cart.v1.CartItem:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                goodsId:
+                    type: string
+                goodsName:
+                    type: string
+                goodsImage:
+                    type: string
+                skuId:
+                    type: string
+                count:
+                    type: integer
+                    format: int32
+                price:
+                    type: string
+                selected:
+                    type: boolean
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
+        cart.v1.ClearSelectedReq:
+            type: object
+            properties:
+                userId:
+                    type: string
+        cart.v1.ClearSelectedRes:
+            type: object
+            properties:
+                deletedCount:
+                    type: integer
+                    format: int32
+        cart.v1.DeleteItemRes:
+            type: object
+            properties: {}
+        cart.v1.GetCartRes:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/cart.v1.CartItem'
+                totalCount:
+                    type: integer
+                    format: int32
+                selectedCount:
+                    type: integer
+                    format: int32
+                totalPrice:
+                    type: string
+        cart.v1.SelectAllReq:
+            type: object
+            properties:
+                userId:
+                    type: string
+                selected:
+                    type: boolean
+        cart.v1.SelectAllRes:
+            type: object
+            properties: {}
+        cart.v1.UpdateItemReq:
+            type: object
+            properties:
+                id:
+                    type: string
+                count:
+                    type: integer
+                    format: int32
+                selected:
+                    type: boolean
+        cart.v1.UpdateItemRes:
+            type: object
+            properties: {}
+        coupon.v1.CountAvailableRes:
+            type: object
+            properties:
+                count:
+                    type: integer
+                    format: int32
+        coupon.v1.CouponInfo:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                type:
+                    type: integer
+                    format: enum
+                amount:
+                    type: string
+                minAmount:
+                    type: string
+                goodsId:
+                    type: string
+                total:
+                    type: integer
+                    format: int32
+                received:
+                    type: integer
+                    format: int32
+                expireDays:
+                    type: string
+                perUserLimit:
+                    type: integer
+                    format: int32
+                startTime:
+                    type: string
+                endTime:
+                    type: string
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
+        coupon.v1.CreateCouponReq:
+            type: object
+            properties:
+                name:
+                    type: string
+                type:
+                    type: integer
+                    format: enum
+                amount:
+                    type: string
+                minAmount:
+                    type: string
+                goodsId:
+                    type: string
+                total:
+                    type: integer
+                    format: int32
+                expireDays:
+                    type: string
+                startTime:
+                    type: string
+                endTime:
+                    type: string
+                perUserLimit:
+                    type: integer
+                    format: int32
+        coupon.v1.CreateCouponRes:
+            type: object
+            properties:
+                id:
+                    type: string
+        coupon.v1.DeleteCouponRes:
+            type: object
+            properties: {}
+        coupon.v1.GetCouponRes:
+            type: object
+            properties:
+                coupon:
+                    $ref: '#/components/schemas/coupon.v1.CouponInfo'
+        coupon.v1.ListCouponsRes:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/coupon.v1.CouponInfo'
+                total:
+                    type: integer
+                    format: int32
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
+        coupon.v1.ListUserCouponsRes:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/coupon.v1.UserCouponInfo'
+                total:
+                    type: integer
+                    format: int32
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
+        coupon.v1.ReceiveCouponReq:
+            type: object
+            properties:
+                userId:
+                    type: string
+                couponId:
+                    type: string
+        coupon.v1.ReceiveCouponRes:
+            type: object
+            properties:
+                id:
+                    type: string
+        coupon.v1.UpdateCouponReq:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                type:
+                    type: integer
+                    format: enum
+                amount:
+                    type: string
+                minAmount:
+                    type: string
+                goodsId:
+                    type: string
+                total:
+                    type: integer
+                    format: int32
+                expireDays:
+                    type: string
+                startTime:
+                    type: string
+                endTime:
+                    type: string
+                perUserLimit:
+                    type: integer
+                    format: int32
+        coupon.v1.UpdateCouponRes:
+            type: object
+            properties: {}
+        coupon.v1.UseCouponReq:
+            type: object
+            properties:
+                id:
+                    type: string
+                orderId:
+                    type: string
+        coupon.v1.UseCouponRes:
+            type: object
+            properties: {}
+        coupon.v1.UserCouponInfo:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                couponId:
+                    type: string
+                couponName:
+                    type: string
+                amount:
+                    type: string
+                minAmount:
+                    type: string
+                goodsId:
+                    type: string
+                status:
+                    type: integer
+                    format: enum
+                orderId:
+                    type: string
+                usedAt:
+                    type: string
+                expireAt:
+                    type: string
+                createdAt:
+                    type: string
+        flashsale.v1.CreateOrderReq:
+            type: object
+            properties:
+                goodsId:
+                    type: string
+                activityId:
+                    type: string
+                userId:
+                    type: string
+                count:
+                    type: integer
+                    format: int32
+        flashsale.v1.CreateOrderRes:
+            type: object
+            properties:
+                success:
+                    type: boolean
+                message:
+                    type: string
+                orderNo:
+                    type: string
+                resultId:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+        flashsale.v1.GetDetailRes:
+            type: object
+            properties:
+                goodsInfo:
+                    $ref: '#/components/schemas/flashsale.v1.GoodsInfo'
+                remainSeconds:
+                    type: string
+                canBuy:
+                    type: boolean
+        flashsale.v1.GetListRes:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/flashsale.v1.GoodsInfo'
+                total:
+                    type: integer
+                    format: int32
+        flashsale.v1.GetResultRes:
+            type: object
+            properties:
+                status:
+                    type: integer
+                    format: int32
+                message:
+                    type: string
+                orderNo:
+                    type: string
+                goodsId:
+                    type: string
+                payAmount:
+                    type: string
+        flashsale.v1.GoodsInfo:
+            type: object
+            properties:
+                goodsId:
+                    type: string
+                activityId:
+                    type: string
+                title:
+                    type: string
+                description:
+                    type: string
+                originalPrice:
+                    type: string
+                salePrice:
+                    type: string
+                totalStock:
+                    type: integer
+                    format: int32
+                availableStock:
+                    type: integer
+                    format: int32
+                startTime:
+                    type: string
+                endTime:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                imageUrl:
+                    type: string
+        goods.v1.CategoryInfo:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                parentId:
+                    type: string
+                level:
+                    type: integer
+                    format: int32
+                iconUrl:
+                    type: string
+                sort:
+                    type: integer
+                    format: int32
+        goods.v1.CreateCategoryReq:
+            type: object
+            properties:
+                name:
+                    type: string
+                parentId:
+                    type: string
+                level:
+                    type: integer
+                    format: int32
+                iconUrl:
+                    type: string
+                sort:
+                    type: integer
+                    format: int32
+        goods.v1.CreateCategoryRes:
+            type: object
+            properties:
+                id:
+                    type: string
+        goods.v1.CreateGoodsReq:
+            type: object
+            properties:
+                name:
+                    type: string
+                price:
+                    type: string
+                categoryId:
+                    type: string
+                brand:
+                    type: string
+                stock:
+                    type: integer
+                    format: int32
+                sale:
+                    type: integer
+                    format: int32
+                tags:
+                    type: string
+                detailInfo:
+                    type: string
+                coverImage:
+                    type: string
+        goods.v1.CreateGoodsRes:
+            type: object
+            properties:
+                id:
+                    type: string
+        goods.v1.CreateImageReq:
+            type: object
+            properties:
+                goodsId:
+                    type: string
+                url:
+                    type: string
+                sort:
+                    type: integer
+                    format: int32
+        goods.v1.CreateImageRes:
+            type: object
+            properties:
+                id:
+                    type: string
+        goods.v1.DeleteCategoryRes:
+            type: object
+            properties: {}
+        goods.v1.DeleteGoodsRes:
+            type: object
+            properties: {}
+        goods.v1.DeleteImageRes:
+            type: object
+            properties: {}
+        goods.v1.GetAllCategoriesRes:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/goods.v1.CategoryInfo'
+        goods.v1.GetGoodsRes:
+            type: object
+            properties:
+                goods:
+                    $ref: '#/components/schemas/goods.v1.GoodsInfo'
+        goods.v1.GoodsImage:
+            type: object
+            properties:
+                id:
+                    type: string
+                goodsId:
+                    type: string
+                url:
+                    type: string
+                sort:
+                    type: integer
+                    format: int32
+                createdAt:
+                    type: string
+        goods.v1.GoodsInfo:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                price:
+                    type: string
+                categoryId:
+                    type: string
+                brand:
+                    type: string
+                stock:
+                    type: integer
+                    format: int32
+                sale:
+                    type: integer
+                    format: int32
+                tags:
+                    type: string
+                detailInfo:
+                    type: string
+                coverImage:
+                    type: string
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
+        goods.v1.ListCategoriesRes:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/goods.v1.CategoryInfo'
+                total:
+                    type: integer
+                    format: int32
+        goods.v1.ListGoodsRes:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/goods.v1.GoodsInfo'
+                total:
+                    type: integer
+                    format: int32
+        goods.v1.ListImagesRes:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/goods.v1.GoodsImage'
+                total:
+                    type: integer
+                    format: int32
+        goods.v1.UpdateCategoryReq:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                parentId:
+                    type: string
+                level:
+                    type: integer
+                    format: int32
+                iconUrl:
+                    type: string
+                sort:
+                    type: integer
+                    format: int32
+        goods.v1.UpdateCategoryRes:
+            type: object
+            properties: {}
+        goods.v1.UpdateGoodsReq:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                price:
+                    type: string
+                categoryId:
+                    type: string
+                brand:
+                    type: string
+                stock:
+                    type: integer
+                    format: int32
+                sale:
+                    type: integer
+                    format: int32
+                tags:
+                    type: string
+                detailInfo:
+                    type: string
+                coverImage:
+                    type: string
+        goods.v1.UpdateGoodsRes:
+            type: object
+            properties: {}
+        interaction.v1.CommentInfo:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                userName:
+                    type: string
+                userAvatar:
+                    type: string
+                content:
+                    type: string
+                parentId:
+                    type: string
+                likeCount:
+                    type: string
+                replyCount:
+                    type: string
+                createdAt:
+                    type: string
+        interaction.v1.CreateCommentReq:
+            type: object
+            properties:
+                objId:
+                    type: string
+                objType:
+                    type: integer
+                    format: int32
+                content:
+                    type: string
+                parentId:
+                    type: string
+        interaction.v1.CreateCommentRes:
+            type: object
+            properties:
+                id:
+                    type: string
+        interaction.v1.DeleteCommentRes:
+            type: object
+            properties: {}
+        interaction.v1.ListCommentsRes:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/interaction.v1.CommentInfo'
+                total:
+                    type: integer
+                    format: int32
+        interaction.v1.ListTogglesRes:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/interaction.v1.ToggleInfo'
+                total:
+                    type: integer
+                    format: int32
+        interaction.v1.ToggleInfo:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                objId:
+                    type: string
+                objType:
+                    type: integer
+                    format: int32
+                action:
+                    type: integer
+                    format: int32
+                createdAt:
+                    type: string
+        interaction.v1.ToggleReq:
+            type: object
+            properties:
+                objId:
+                    type: string
+                objType:
+                    type: integer
+                    format: int32
+                action:
+                    type: integer
+                    format: int32
+        interaction.v1.ToggleRes:
+            type: object
+            properties:
+                active:
+                    type: boolean
+        order.v1.CancelOrderReq:
+            type: object
+            properties:
+                id:
+                    type: string
+                reason:
+                    type: string
+        order.v1.CancelOrderRes:
+            type: object
+            properties: {}
+        order.v1.CreateOrderReq:
+            type: object
+            properties:
+                price:
+                    type: string
+                couponPrice:
+                    type: string
+                actualPrice:
+                    type: string
+                consigneeName:
+                    type: string
+                consigneePhone:
+                    type: string
+                consigneeAddress:
+                    type: string
+                remark:
+                    type: string
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/order.v1.OrderGoodsItem'
+                userId:
+                    type: string
+                userCouponId:
+                    type: string
+        order.v1.CreateOrderRes:
+            type: object
+            properties:
+                id:
+                    type: string
+                orderNo:
+                    type: string
+        order.v1.GetOrderRes:
+            type: object
+            properties:
+                order:
+                    $ref: '#/components/schemas/order.v1.OrderInfo'
+                goods:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/order.v1.OrderGoods'
+        order.v1.ListOrdersRes:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/order.v1.OrderInfo'
+                total:
+                    type: integer
+                    format: int32
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
+        order.v1.OrderGoods:
+            type: object
+            properties:
+                id:
+                    type: string
+                orderId:
+                    type: string
+                goodsId:
+                    type: string
+                goodsName:
+                    type: string
+                goodsImage:
+                    type: string
+                skuId:
+                    type: string
+                count:
+                    type: integer
+                    format: int32
+                price:
+                    type: string
+                couponPrice:
+                    type: string
+                actualPrice:
+                    type: string
+                remark:
+                    type: string
+        order.v1.OrderGoodsItem:
+            type: object
+            properties:
+                goodsId:
+                    type: string
+                skuId:
+                    type: string
+                count:
+                    type: integer
+                    format: int32
+                price:
+                    type: string
+                couponPrice:
+                    type: string
+                actualPrice:
+                    type: string
+                remark:
+                    type: string
+                goodsName:
+                    type: string
+                goodsImage:
+                    type: string
+        order.v1.OrderInfo:
+            type: object
+            properties:
+                id:
+                    type: string
+                number:
+                    type: string
+                userId:
+                    type: string
+                price:
+                    type: string
+                couponPrice:
+                    type: string
+                actualPrice:
+                    type: string
+                payType:
+                    type: integer
+                    format: enum
+                payNumber:
+                    type: string
+                status:
+                    type: integer
+                    format: enum
+                consigneeName:
+                    type: string
+                consigneePhone:
+                    type: string
+                consigneeAddress:
+                    type: string
+                remark:
+                    type: string
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
+                paidAt:
+                    type: string
+                shippedAt:
+                    type: string
+                receivedAt:
+                    type: string
+                userCouponId:
+                    type: string
+                trackingNo:
+                    type: string
+                carrier:
+                    type: string
+        order.v1.PayCallbackRes:
+            type: object
+            properties: {}
+        order.v1.PayOrderReq:
+            type: object
+            properties:
+                id:
+                    type: string
+                payType:
+                    type: integer
+                    format: enum
+        order.v1.PayOrderRes:
+            type: object
+            properties:
+                payUrl:
+                    type: string
+                payNumber:
+                    type: string
+        order.v1.ReceiveOrderReq:
+            type: object
+            properties:
+                id:
+                    type: string
+        order.v1.ReceiveOrderRes:
+            type: object
+            properties: {}
+        order.v1.ShipOrderReq:
+            type: object
+            properties:
+                id:
+                    type: string
+                trackingNo:
+                    type: string
+                carrier:
+                    type: string
+        order.v1.ShipOrderRes:
+            type: object
+            properties: {}
+        search.v1.GoodsDoc:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                price:
+                    type: string
+                categoryId:
+                    type: string
+                brand:
+                    type: string
+                stock:
+                    type: integer
+                    format: int32
+                sale:
+                    type: integer
+                    format: int32
+                tags:
+                    type: string
+                coverImage:
+                    type: string
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
+        search.v1.SearchGoodsRes:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/search.v1.GoodsDoc'
+                total:
+                    type: integer
+                    format: int32
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
         user.v1.UserInfoBase:
             type: object
             properties:
@@ -447,6 +2394,8 @@ components:
                     type: integer
                     format: int32
                 phone:
+                    type: string
+                role:
                     type: string
         user.v1.UserInfoLoginReq:
             type: object
@@ -465,6 +2414,8 @@ components:
                 expireIn:
                     type: integer
                     format: uint32
+                role:
+                    type: string
         user.v1.UserInfoRes:
             type: object
             properties:
@@ -513,56 +2464,26 @@ components:
             properties:
                 id:
                     type: string
-        user.v1.WxLoginReq:
-            type: object
-            properties:
-                code:
-                    type: string
-        user.v1.WxLoginRes:
-            type: object
-            properties:
-                type:
-                    type: string
-                token:
-                    type: string
-                expireIn:
-                    type: integer
-                    format: uint32
-                openId:
-                    type: string
-                isFirstLogin:
-                    type: boolean
-                userInfo:
-                    $ref: '#/components/schemas/user.v1.UserInfoBase'
-        user.v1.WxRegisterReq:
-            type: object
-            properties:
-                code:
-                    type: string
-                iv:
-                    type: string
-                encryptedData:
-                    type: string
-                nickname:
-                    type: string
-                avatar:
-                    type: string
-        user.v1.WxRegisterRes:
-            type: object
-            properties:
-                type:
-                    type: string
-                token:
-                    type: string
-                expireIn:
-                    type: integer
-                    format: uint32
-                userInfo:
-                    $ref: '#/components/schemas/user.v1.UserInfoBase'
 tags:
-    - name: TodoService
+    - name: AftersaleService
+    - name: CartService
       description: |-
-        TodoService provides a simple CRUD example for managing todo items.
-         It demonstrates unary, server-streaming, and bidirectional-streaming RPCs
-         together with AIP-style list filtering, ordering, and pagination.
+        ============================================================================
+         CartService — 购物车
+         ============================================================================
+    - name: CouponService
+      description: |-
+        ============================================================================
+         CouponService — 优惠券模板管理（后台）
+         ============================================================================
+    - name: FlashSaleService
+    - name: GoodsService
+    - name: InteractionService
+    - name: OrderService
+    - name: SearchService
+    - name: UserCouponService
+      description: |-
+        ============================================================================
+         UserCouponService — 用户优惠券（领券/使用）
+         ============================================================================
     - name: UserService

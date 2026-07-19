@@ -1,0 +1,265 @@
+syntax = "proto3";
+
+package goods.v1;
+
+import "google/api/annotations.proto";
+option go_package = "shop/api/goods/v1;v1";
+
+service GoodsService {
+  // ========== 商品信息 ==========
+
+  // 创建商品
+  rpc CreateGoods (CreateGoodsReq) returns (CreateGoodsRes) {
+    option (google.api.http) = {
+      post: "/v1/goods"
+      body: "*"
+    };
+  }
+  // 修改商品
+  rpc UpdateGoods (UpdateGoodsReq) returns (UpdateGoodsRes) {
+    option (google.api.http) = {
+      put: "/v1/goods/{id}"
+      body: "*"
+    };
+  }
+  // 删除商品
+  rpc DeleteGoods (DeleteGoodsReq) returns (DeleteGoodsRes) {
+    option (google.api.http) = {
+      delete: "/v1/goods/{id}"
+    };
+  }
+  // 商品详情
+  rpc GetGoods (GetGoodsReq) returns (GetGoodsRes) {
+    option (google.api.http) = {
+      get: "/v1/goods/{id}"
+    };
+  }
+  // 商品列表
+  rpc ListGoods (ListGoodsReq) returns (ListGoodsRes) {
+    option (google.api.http) = {
+      get: "/v1/goods"
+    };
+  }
+
+  // ========== 商品图片 ==========
+
+  // 上传商品图片
+  rpc CreateImage (CreateImageReq) returns (CreateImageRes) {
+    option (google.api.http) = {
+      post: "/v1/goods/image"
+      body: "*"
+    };
+  }
+  // 删除商品图片
+  rpc DeleteImage (DeleteImageReq) returns (DeleteImageRes) {
+    option (google.api.http) = {
+      delete: "/v1/goods/image/{id}"
+    };
+  }
+  // 商品图片列表
+  rpc ListImages (ListImagesReq) returns (ListImagesRes) {
+    option (google.api.http) = {
+      get: "/v1/goods/{goods_id}/images"
+    };
+  }
+
+  // ========== 商品分类 ==========
+
+  // 创建分类
+  rpc CreateCategory (CreateCategoryReq) returns (CreateCategoryRes) {
+    option (google.api.http) = {
+      post: "/v1/goods/category"
+      body: "*"
+    };
+  }
+  // 修改分类
+  rpc UpdateCategory (UpdateCategoryReq) returns (UpdateCategoryRes) {
+    option (google.api.http) = {
+      put: "/v1/goods/category/{id}"
+      body: "*"
+    };
+  }
+  // 删除分类
+  rpc DeleteCategory (DeleteCategoryReq) returns (DeleteCategoryRes) {
+    option (google.api.http) = {
+      delete: "/v1/goods/category/{id}"
+    };
+  }
+  // 分类列表（按层级筛选，parent_id=0 查一级）
+  rpc ListCategories (ListCategoriesReq) returns (ListCategoriesRes) {
+    option (google.api.http) = {
+      get: "/v1/goods/categories"
+    };
+  }
+  // 全部分类树
+  rpc GetAllCategories (GetAllCategoriesReq) returns (GetAllCategoriesRes) {
+    option (google.api.http) = {
+      get: "/v1/goods/categories/all"
+    };
+  }
+}
+
+// ============ 商品信息 ============
+
+message CreateGoodsReq {
+  string name               = 1;   // 商品名称
+  int64  price              = 2;   // 价格(分)
+  int64  category_id        = 3;   // 分类ID
+  string brand              = 4;   // 品牌
+  int32  stock              = 5;   // 库存
+  int32  sale               = 6;   // 销量
+  string tags               = 7;   // 标签(逗号分隔)
+  string detail_info        = 8;   // 详情(JSON)
+  string cover_image        = 9;   // 封面图URL
+}
+
+message CreateGoodsRes {
+  int64 id = 1;
+}
+
+message UpdateGoodsReq {
+  int64  id                 = 1;
+  string name               = 2;
+  int64  price              = 3;
+  int64  category_id        = 4;
+  string brand              = 5;
+  int32  stock              = 6;
+  int32  sale               = 7;
+  string tags               = 8;
+  string detail_info        = 9;
+  string cover_image        = 10;
+}
+
+message UpdateGoodsRes {}
+
+message DeleteGoodsReq {
+  int64 id = 1;
+}
+
+message DeleteGoodsRes {}
+
+message GetGoodsReq {
+  int64 id = 1;
+}
+
+message GetGoodsRes {
+  GoodsInfo goods = 1;
+}
+
+message ListGoodsReq {
+  int32  page        = 1;
+  int32  page_size   = 2;
+  int64  category_id = 3;   // 按分类筛选(可选)
+  string keyword     = 4;   // 搜索关键词(可选)
+  string sort        = 5;   // 排序: price_asc, price_desc, sale_desc, new
+}
+
+message ListGoodsRes {
+  repeated GoodsInfo items = 1;
+  int32 total = 2;
+}
+
+message GoodsInfo {
+  int64  id          = 1;
+  string name        = 2;
+  int64  price       = 3;
+  int64  category_id = 4;   // 分类ID
+  string brand       = 5;
+  int32  stock       = 6;
+  int32  sale        = 7;
+  string tags        = 8;
+  string detail_info = 9;
+  string cover_image = 10;  // 封面图
+  int64  created_at  = 11;
+  int64  updated_at  = 12;
+}
+
+// ============ 商品图片 ============
+
+message CreateImageReq {
+  int64  goods_id = 1;
+  string url      = 2;
+  int32  sort     = 3;
+}
+
+message CreateImageRes {
+  int64 id = 1;
+}
+
+message DeleteImageReq {
+  int64 id = 1;
+}
+
+message DeleteImageRes {}
+
+message ListImagesReq {
+  int64 goods_id = 1;
+}
+
+message ListImagesRes {
+  repeated GoodsImage items = 1;
+  int32 total = 2;
+}
+
+message GoodsImage {
+  int64  id         = 1;
+  int64  goods_id   = 2;
+  string url        = 3;
+  int32  sort       = 4;
+  int64  created_at = 5;
+}
+
+// ============ 商品分类 ============
+
+message CreateCategoryReq {
+  string name      = 1;
+  int64  parent_id = 2;  // 父级ID, 0=一级分类
+  int32  level     = 3;  // 1/2/3
+  string icon_url  = 4;  // 分类图标
+  int32  sort      = 5;
+}
+
+message CreateCategoryRes {
+  int64 id = 1;
+}
+
+message UpdateCategoryReq {
+  int64  id        = 1;
+  string name      = 2;
+  int64  parent_id = 3;
+  int32  level     = 4;
+  string icon_url  = 5;
+  int32  sort      = 6;
+}
+
+message UpdateCategoryRes {}
+
+message DeleteCategoryReq {
+  int64 id = 1;
+}
+
+message DeleteCategoryRes {}
+
+message ListCategoriesReq {
+  int64 parent_id = 1;  // 查某级下的子分类, 0=查一级
+}
+
+message ListCategoriesRes {
+  repeated CategoryInfo items = 1;
+  int32 total = 2;
+}
+
+message GetAllCategoriesReq {}
+
+message GetAllCategoriesRes {
+  repeated CategoryInfo items = 1;
+}
+
+message CategoryInfo {
+  int64  id        = 1;
+  string name      = 2;
+  int64  parent_id = 3;
+  int32  level     = 4;
+  string icon_url  = 5;
+  int32  sort      = 6;
+}

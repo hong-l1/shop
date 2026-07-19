@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package search.v1;
+
+import "google/api/annotations.proto";
+option go_package = "shop/api/search/v1;v1";
+
+service SearchService {
+  // 搜索商品
+  rpc SearchGoods (SearchGoodsReq) returns (SearchGoodsRes) {
+    option (google.api.http) = {
+      get: "/v1/search/goods"
+    };
+  }
+}
+
+message SearchGoodsReq {
+  string keyword       = 1;  // 搜索关键词
+  int64  category_id   = 2;  // 分类筛选(可选)
+  int64  price_min     = 3;  // 最低价格(分)
+  int64  price_max     = 4;  // 最高价格(分)
+  string sort          = 5;  // 排序: price_asc, price_desc, sale_desc, new, relevance
+  int32  page          = 6;  // 页码
+  int32  page_size     = 7;  // 每页条数
+}
+
+message SearchGoodsRes {
+  repeated GoodsDoc items = 1;
+  int32  total       = 2;
+  int32  page        = 3;
+  int32  page_size   = 4;
+}
+
+message GoodsDoc {
+  int64  id          = 1;
+  string name        = 2;
+  int64  price       = 3;
+  int64  category_id = 4;
+  string brand       = 5;
+  int32  stock       = 6;
+  int32  sale        = 7;
+  string tags        = 8;
+  string cover_image = 9;
+  int64  created_at  = 10;
+  int64  updated_at  = 11;
+}

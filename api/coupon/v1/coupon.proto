@@ -1,0 +1,239 @@
+syntax = "proto3";
+
+package coupon.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "shop/api/coupon/v1;v1";
+
+// ============================================================================
+// CouponService — 优惠券模板管理（后台）
+// ============================================================================
+service CouponService {
+  // 创建优惠券模板
+  rpc CreateCoupon (CreateCouponReq) returns (CreateCouponRes) {
+    option (google.api.http) = {
+      post: "/v1/coupon"
+      body: "*"
+    };
+  }
+  // 更新优惠券模板
+  rpc UpdateCoupon (UpdateCouponReq) returns (UpdateCouponRes) {
+    option (google.api.http) = {
+      put: "/v1/coupon/{id}"
+      body: "*"
+    };
+  }
+  // 删除优惠券模板
+  rpc DeleteCoupon (DeleteCouponReq) returns (DeleteCouponRes) {
+    option (google.api.http) = {
+      delete: "/v1/coupon/{id}"
+    };
+  }
+  // 优惠券模板列表
+  rpc ListCoupons (ListCouponsReq) returns (ListCouponsRes) {
+    option (google.api.http) = {
+      get: "/v1/coupons"
+    };
+  }
+  // 优惠券模板详情
+  rpc GetCoupon (GetCouponReq) returns (GetCouponRes) {
+    option (google.api.http) = {
+      get: "/v1/coupon/{id}"
+    };
+  }
+}
+
+// ============================================================================
+// UserCouponService — 用户优惠券（领券/使用）
+// ============================================================================
+service UserCouponService {
+  // 用户领取优惠券
+  rpc Receive (ReceiveCouponReq) returns (ReceiveCouponRes) {
+    option (google.api.http) = {
+      post: "/v1/user-coupons"
+      body: "*"
+    };
+  }
+  // 使用优惠券（下单时）
+  rpc Use (UseCouponReq) returns (UseCouponRes) {
+    option (google.api.http) = {
+      post: "/v1/user-coupons/{id}/use"
+      body: "*"
+    };
+  }
+  // 用户优惠券列表
+  rpc ListUserCoupons (ListUserCouponsReq) returns (ListUserCouponsRes) {
+    option (google.api.http) = {
+      get: "/v1/user-coupons"
+    };
+  }
+  // 可用优惠券数量
+  rpc CountAvailable (CountAvailableReq) returns (CountAvailableRes) {
+    option (google.api.http) = {
+      get: "/v1/user-coupons/available-count"
+    };
+  }
+}
+
+// ============================================================================
+// 枚举
+// ============================================================================
+
+enum CouponType {
+  COUPON_TYPE_UNSPECIFIED = 0;
+  COUPON_TYPE_NEW_USER    = 1;  // 新人券
+  COUPON_TYPE_ACTIVITY    = 2;  // 活动券
+  COUPON_TYPE_FULL_REDUCE  = 3;  // 满减券
+  COUPON_TYPE_DISCOUNT     = 4;  // 折扣券
+}
+
+enum CouponStatus {
+  COUPON_STATUS_UNSPECIFIED = 0;
+  COUPON_STATUS_AVAILABLE   = 1;  // 未使用
+  COUPON_STATUS_USED        = 2;  // 已使用
+  COUPON_STATUS_EXPIRED     = 3;  // 已过期
+}
+
+// ============================================================================
+// 优惠券模板 — 请求/响应
+// ============================================================================
+
+message CreateCouponReq {
+  string     name       = 1;   // 优惠券名称
+  CouponType type       = 2;   // 类型
+  int64      amount     = 3;   // 优惠金额/折扣(分)
+  int64      min_amount = 4;   // 最低消费金额(分)，0=无门槛
+  int64      goods_id   = 5;   // 限定商品ID，0=全场通用
+  int32      total      = 6;   // 发行总量
+  int64      expire_days = 7;  // 有效天数（领取后N天过期）
+  string     start_time  = 8;  // 开始时间 "2026-01-01 00:00:00"
+  string     end_time    = 9;  // 结束时间
+  int32      per_user_limit = 10; // 每人限领数量，0=不限
+}
+
+message CreateCouponRes {
+  int64 id = 1;
+}
+
+message UpdateCouponReq {
+  int64      id          = 1;
+  string     name       = 2;
+  CouponType type       = 3;
+  int64      amount     = 4;
+  int64      min_amount = 5;
+  int64      goods_id   = 6;
+  int32      total      = 7;
+  int64      expire_days = 8;
+  string     start_time  = 9;
+  string     end_time    = 10;
+  int32      per_user_limit = 11;
+}
+
+message UpdateCouponRes {}
+
+message DeleteCouponReq {
+  int64 id = 1;
+}
+
+message DeleteCouponRes {}
+
+message GetCouponReq {
+  int64 id = 1;
+}
+
+message GetCouponRes {
+  CouponInfo coupon = 1;
+}
+
+message ListCouponsReq {
+  int32      page      = 1;
+  int32      page_size = 2;
+  CouponType type      = 3;   // 按类型筛选
+  int64      goods_id  = 4;   // 按适用商品筛选
+}
+
+message ListCouponsRes {
+  repeated CouponInfo items = 1;
+  int32 total     = 2;
+  int32 page      = 3;
+  int32 page_size = 4;
+}
+
+// ============================================================================
+// 用户优惠券 — 请求/响应
+// ============================================================================
+
+message ReceiveCouponReq {
+  int64 user_id   = 1;   // 用户ID
+  int64 coupon_id = 2;   // 优惠券模板ID
+}
+
+message ReceiveCouponRes {
+  int64 id = 1;
+}
+
+message UseCouponReq {
+  int64 id       = 1;    // 用户优惠券ID
+  int64 order_id = 2;    // 关联订单ID
+}
+
+message UseCouponRes {}
+
+message ListUserCouponsReq {
+  int64         user_id   = 1;
+  CouponStatus  status    = 2;   // 状态筛选
+  int32         page      = 3;
+  int32         page_size = 4;
+}
+
+message ListUserCouponsRes {
+  repeated UserCouponInfo items = 1;
+  int32 total     = 2;
+  int32 page      = 3;
+  int32 page_size = 4;
+}
+
+message CountAvailableReq {
+  int64 user_id = 1;
+}
+
+message CountAvailableRes {
+  int32 count = 1;
+}
+
+// ============================================================================
+// 领域模型
+// ============================================================================
+
+message CouponInfo {
+  int64      id            = 1;
+  string     name          = 2;
+  CouponType type          = 3;
+  int64      amount        = 4;    // 优惠金额/折扣(分)
+  int64      min_amount    = 5;    // 最低消费金额(分)
+  int64      goods_id      = 6;    // 限定商品ID，0=通用
+  int32      total         = 7;    // 发行总量
+  int32      received      = 8;    // 已领取数量
+  int64      expire_days   = 9;    // 有效天数
+  int32      per_user_limit = 10;  // 每人限领
+  string     start_time    = 11;   // 开始时间
+  string     end_time      = 12;   // 结束时间
+  int64      created_at    = 13;   // 创建时间(unix毫秒)
+  int64      updated_at    = 14;   // 更新时间(unix毫秒)
+}
+
+message UserCouponInfo {
+  int64         id          = 1;
+  int64         user_id     = 2;
+  int64         coupon_id   = 3;
+  string        coupon_name = 4;   // 券名称(冗余)
+  int64         amount      = 5;   // 优惠金额(分)
+  int64         min_amount  = 6;   // 最低消费(分)
+  int64         goods_id    = 7;   // 限定商品ID
+  CouponStatus  status      = 8;   // 状态
+  int64         order_id    = 9;   // 使用的订单ID
+  int64         used_at     = 10;  // 使用时间(unix毫秒)
+  int64         expire_at   = 11;  // 过期时间(unix毫秒)
+  int64         created_at  = 12;  // 领取时间(unix毫秒)
+}

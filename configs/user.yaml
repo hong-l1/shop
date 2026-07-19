@@ -8,8 +8,16 @@ server:
 data:
   database:
     driver: mysql
-    source: root:root@tcp(43.142.57.35:13316)/shop?parseTime=True&loc=Local
+    source: root:root@tcp(43.142.57.35:13316)/shop_user?parseTime=True&loc=Local
   redis:
     addr: 43.142.57.35:6379
     read_timeout: 0.2s
     write_timeout: 0.2s
+auth:
+  jwt:
+    secret: "my-secret-key"
+    expire_in: 7200
+kafka:
+  brokers:
+    - "43.142.57.35:9092"
+  topic: "user.registered"

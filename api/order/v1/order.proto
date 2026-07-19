@@ -1,0 +1,107 @@
+syntax = "proto3";
+
+package order.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "shop/api/order/v1;v1";
+
+service OrderService {
+  rpc CreateOrder (CreateOrderReq) returns (CreateOrderRes) {
+    option (google.api.http) = { post: "/v1/order"; body: "*" };
+  }
+  rpc GetOrder (GetOrderReq) returns (GetOrderRes) {
+    option (google.api.http) = { get: "/v1/order/{id}" };
+  }
+  rpc ListOrders (ListOrdersReq) returns (ListOrdersRes) {
+    option (google.api.http) = { get: "/v1/orders" };
+  }
+  rpc CancelOrder (CancelOrderReq) returns (CancelOrderRes) {
+    option (google.api.http) = { post: "/v1/order/{id}/cancel"; body: "*" };
+  }
+  rpc PayOrder (PayOrderReq) returns (PayOrderRes) {
+    option (google.api.http) = { post: "/v1/order/{id}/pay"; body: "*" };
+  }
+  rpc PayCallback (PayCallbackReq) returns (PayCallbackRes) {
+    option (google.api.http) = { get: "/v1/order/pay-callback" };
+  }
+  rpc ShipOrder (ShipOrderReq) returns (ShipOrderRes) {
+    option (google.api.http) = { post: "/v1/order/{id}/ship"; body: "*" };
+  }
+  rpc ReceiveOrder (ReceiveOrderReq) returns (ReceiveOrderRes) {
+    option (google.api.http) = { post: "/v1/order/{id}/receive"; body: "*" };
+  }
+}
+
+enum OrderStatus {
+  ORDER_STATUS_UNSPECIFIED = 0;
+  ORDER_STATUS_PENDING     = 1;
+  ORDER_STATUS_PAID        = 2;
+  ORDER_STATUS_SHIPPED     = 3;
+  ORDER_STATUS_RECEIVED    = 4;
+  ORDER_STATUS_COMPLETED   = 5;
+  ORDER_STATUS_CANCELLED   = 6;
+  ORDER_STATUS_REFUNDING   = 7;
+}
+enum PayType {
+  PAY_TYPE_UNSPECIFIED = 0; PAY_TYPE_WECHAT = 1; PAY_TYPE_ALIPAY = 2; PAY_TYPE_UNIONPAY = 3;
+}
+
+message CreateOrderReq {
+  int64  price              = 1; int64  coupon_price = 2; int64  actual_price = 3;
+  string consignee_name     = 4; string consignee_phone = 5; string consignee_address = 6;
+  string remark             = 7;
+  repeated OrderGoodsItem items = 8;
+  int64  user_id            = 9;
+  int64  user_coupon_id     = 10;
+}
+message CreateOrderRes { int64 id = 1; string order_no = 2; }
+
+message GetOrderReq { int64 id = 1; }
+message GetOrderRes { OrderInfo order = 1; repeated OrderGoods goods = 2; }
+
+message ListOrdersReq {
+  int32 page = 1; int32 page_size = 2; string number = 3; int64 user_id = 4;
+  PayType pay_type = 5; OrderStatus status = 6; string consignee_phone = 7;
+  int64 price_min = 8; int64 price_max = 9;
+  google.protobuf.Timestamp created_at_start = 10; google.protobuf.Timestamp created_at_end = 11;
+}
+message ListOrdersRes { repeated OrderInfo items = 1; int32 total = 2; int32 page = 3; int32 page_size = 4; }
+
+message CancelOrderReq { int64 id = 1; string reason = 2; }
+message CancelOrderRes {}
+
+message PayOrderReq { int64 id = 1; PayType pay_type = 2; }
+message PayOrderRes { string pay_url = 1; string pay_number = 2; }
+message PayCallbackReq { string order_no = 1; string status = 2; string pay_number = 3; }
+message PayCallbackRes {}
+
+message ShipOrderReq { int64 id = 1; string tracking_no = 2; string carrier = 3; }
+message ShipOrderRes {}
+message ReceiveOrderReq { int64 id = 1; }
+message ReceiveOrderRes {}
+
+message OrderInfo {
+  int64  id = 1; string number = 2; int64 user_id = 3;
+  int64  price = 4; int64 coupon_price = 5; int64 actual_price = 6;
+  PayType pay_type = 7; string pay_number = 8; OrderStatus status = 9;
+  string consignee_name = 10; string consignee_phone = 11; string consignee_address = 12;
+  string remark = 13;
+  int64  created_at = 14; int64 updated_at = 15; int64 paid_at = 16;
+  int64  shipped_at = 17; int64 received_at = 18;
+  int64  user_coupon_id = 19;
+  string tracking_no = 20; string carrier = 21;
+}
+
+message OrderGoodsItem {
+  int64 goods_id = 1; int64 sku_id = 2; int32 count = 3;
+  int64 price = 4; int64 coupon_price = 5; int64 actual_price = 6;
+  string remark = 7; string goods_name = 8; string goods_image = 9;
+}
+message OrderGoods {
+  int64 id = 1; int64 order_id = 2; int64 goods_id = 3;
+  string goods_name = 4; string goods_image = 5; int64 sku_id = 6;
+  int32 count = 7; int64 price = 8; int64 coupon_price = 9; int64 actual_price = 10;
+  string remark = 11;
+}

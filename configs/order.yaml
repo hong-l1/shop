@@ -1,0 +1,20 @@
+server:
+  http:
+    addr: 0.0.0.0:8002
+    timeout: 1s
+  grpc:
+    addr: 0.0.0.0:9002
+    timeout: 1s
+data:
+  database:
+    driver: mysql
+    source: root:root@tcp(43.142.57.35:13316)/shop_order?parseTime=True&loc=Local
+payfm:
+  api_base_url: "http://localhost:8001"
+  merchant_num: "672566879357124608"
+  secret_key: "4acc8e136615f9474dbdf29fe68aabfd"
+  pay_type: "alipay"
+  notify_url: "http://localhost:8002/v1/order/pay-callback"
+etcd:
+  endpoints:
+    - "43.142.57.35:2379"
