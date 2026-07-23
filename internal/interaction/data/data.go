@@ -30,10 +30,10 @@ func (d *Data) DB(ctx context.Context) *gorm.DB {
 }
 
 // NewData initializes database connection.
-func NewData(logger *slog.Logger) (*Data, func(), error) {
+func NewData(dsn string, logger *slog.Logger) (*Data, func(), error) {
 	d := &Data{logger: logger}
 
-	dsn := "root:root@tcp(43.142.57.35:13316)/shop_interaction?parseTime=True&loc=Local"
+	
 	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{})
 	if err != nil {
 		return nil, nil, err

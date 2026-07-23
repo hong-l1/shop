@@ -16,8 +16,8 @@ var ProviderSet = wire.NewSet(NewData, NewOrderRepo, wire.Bind(new(biz.OrderRepo
 type Data struct{ db *gorm.DB; logger *slog.Logger }
 func (d *Data) DB(ctx context.Context) *gorm.DB { return d.db.WithContext(ctx) }
 
-func NewData(logger *slog.Logger) (*Data, func(), error) {
-	db, _ := gorm.Open(mysql.Open("root:root@tcp(43.142.57.35:13316)/shop_order?parseTime=True&loc=Local"), &gorm.Config{})
+func NewData(dsn string, logger *slog.Logger) (*Data, func(), error) {
+	db, _ := gorm.Open(mysql.Open(dsn), &gorm.Config{})
 	d := &Data{db: db, logger: logger}
 	return d, func() { sqlDB, _ := d.db.DB(); sqlDB.Close() }, nil
 }

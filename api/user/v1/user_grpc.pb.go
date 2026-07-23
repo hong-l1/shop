@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-grpc v1.5.1
 // - protoc             v5.29.3
-// source: api/user/v1/user.proto
+// source: user/v1/user.proto
 
 package v1
 
@@ -21,6 +21,7 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	UserService_Login_FullMethodName          = "/user.v1.UserService/Login"
 	UserService_UserRegister_FullMethodName   = "/user.v1.UserService/UserRegister"
+	UserService_AdminRegister_FullMethodName  = "/user.v1.UserService/AdminRegister"
 	UserService_UpdatePassword_FullMethodName = "/user.v1.UserService/UpdatePassword"
 	UserService_UpdateInfo_FullMethodName     = "/user.v1.UserService/UpdateInfo"
 	UserService_GetUserInfo_FullMethodName    = "/user.v1.UserService/GetUserInfo"
@@ -34,6 +35,8 @@ type UserServiceClient interface {
 	Login(ctx context.Context, in *UserInfoLoginReq, opts ...grpc.CallOption) (*UserInfoLoginRes, error)
 	// 用户注册
 	UserRegister(ctx context.Context, in *UserRegisterReq, opts ...grpc.CallOption) (*UserRegisterRes, error)
+	// Admin注册
+	AdminRegister(ctx context.Context, in *AdminRegisterReq, opts ...grpc.CallOption) (*AdminRegisterRes, error)
 	// 修改密码
 	UpdatePassword(ctx context.Context, in *UserInfoUpdatePasswordReq, opts ...grpc.CallOption) (*UserInfoUpdatePasswordRes, error)
 	// 修改用户信息
@@ -64,6 +67,16 @@ func (c *userServiceClient) UserRegister(ctx context.Context, in *UserRegisterRe
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(UserRegisterRes)
 	err := c.cc.Invoke(ctx, UserService_UserRegister_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) AdminRegister(ctx context.Context, in *AdminRegisterReq, opts ...grpc.CallOption) (*AdminRegisterRes, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminRegisterRes)
+	err := c.cc.Invoke(ctx, UserService_AdminRegister_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -108,6 +121,8 @@ type UserServiceServer interface {
 	Login(context.Context, *UserInfoLoginReq) (*UserInfoLoginRes, error)
 	// 用户注册
 	UserRegister(context.Context, *UserRegisterReq) (*UserRegisterRes, error)
+	// Admin注册
+	AdminRegister(context.Context, *AdminRegisterReq) (*AdminRegisterRes, error)
 	// 修改密码
 	UpdatePassword(context.Context, *UserInfoUpdatePasswordReq) (*UserInfoUpdatePasswordRes, error)
 	// 修改用户信息
@@ -129,6 +144,9 @@ func (UnimplementedUserServiceServer) Login(context.Context, *UserInfoLoginReq) 
 }
 func (UnimplementedUserServiceServer) UserRegister(context.Context, *UserRegisterReq) (*UserRegisterRes, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UserRegister not implemented")
+}
+func (UnimplementedUserServiceServer) AdminRegister(context.Context, *AdminRegisterReq) (*AdminRegisterRes, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AdminRegister not implemented")
 }
 func (UnimplementedUserServiceServer) UpdatePassword(context.Context, *UserInfoUpdatePasswordReq) (*UserInfoUpdatePasswordRes, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpdatePassword not implemented")
@@ -192,6 +210,24 @@ func _UserService_UserRegister_Handler(srv interface{}, ctx context.Context, dec
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(UserServiceServer).UserRegister(ctx, req.(*UserRegisterReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_AdminRegister_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminRegisterReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).AdminRegister(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_AdminRegister_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).AdminRegister(ctx, req.(*AdminRegisterReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -266,6 +302,10 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _UserService_UserRegister_Handler,
 		},
 		{
+			MethodName: "AdminRegister",
+			Handler:    _UserService_AdminRegister_Handler,
+		},
+		{
 			MethodName: "UpdatePassword",
 			Handler:    _UserService_UpdatePassword_Handler,
 		},
@@ -279,5 +319,5 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "api/user/v1/user.proto",
+	Metadata: "user/v1/user.proto",
 }

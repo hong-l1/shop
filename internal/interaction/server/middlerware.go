@@ -8,18 +8,7 @@ import (
 	"github.com/go-kratos/kratos/v3/middleware"
 	"github.com/go-kratos/kratos/v3/transport"
 	jwtv5 "github.com/golang-jwt/jwt/v5"
-	"go.einride.tech/aip/fieldbehavior"
-	"google.golang.org/protobuf/proto"
 )
-
-func validatorFunc(req any) error {
-	if msg, ok := req.(proto.Message); ok {
-		if err := fieldbehavior.ValidateRequiredFields(msg); err != nil {
-			return err
-		}
-	}
-	return nil
-}
 
 // JWTAuth returns a JWT middleware that extracts user_id from the Bearer token.
 func JWTAuth() middleware.Middleware {

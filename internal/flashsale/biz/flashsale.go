@@ -7,6 +7,8 @@ import (
 
 	"github.com/go-kratos/kratos/v3/errors"
 	"github.com/redis/go-redis/v9"
+
+	orderV1 "shop/api/order/v1"
 )
 
 var (
@@ -17,11 +19,12 @@ var (
 
 // FlashSaleUsecase handles flash sale business logic.
 type FlashSaleUsecase struct {
-	rdb *redis.Client
+	rdb         *redis.Client
+	orderClient orderV1.OrderServiceClient
 }
 
-func NewFlashSaleUsecase(rdb *redis.Client) *FlashSaleUsecase {
-	return &FlashSaleUsecase{rdb: rdb}
+func NewFlashSaleUsecase(rdb *redis.Client, orderClient orderV1.OrderServiceClient) *FlashSaleUsecase {
+	return &FlashSaleUsecase{rdb: rdb, orderClient: orderClient}
 }
 
 // GetList returns flash sale goods.
@@ -64,31 +67,32 @@ func (uc *FlashSaleUsecase) CreateOrder(ctx context.Context, userID, goodsID int
 	// 4. Record purchase
 	uc.rdb.Set(ctx, buyKey, 1, 24*time.Hour)
 
-	// 5. Generate order
+	// 5. Generate order number
 	orderNo := fmt.Sprintf("FS%s%04d", time.Now().Format("20060102150405"), time.Now().UnixMilli()%10000)
-	resultID := fmt.Sprintf("%d_%d_%d", userID, goodsID, time.Now().UnixMilli())
 
-	// 6. Cache result for async query
-	resultKey := fmt.Sprintf("fs:result:%s", resultID)
+	// 6. Init result as "处理中" (before async order creation)
+	resultKey := orderNo
 	uc.rdb.HSet(ctx, resultKey, map[string]interface{}{
-		"status": 1, "message": "秒杀成功", "order_no": orderNo,
-		"goods_id": goodsID, "pay_amount": uc.getPrice(goodsID),
+		"status": "0", "message": "处理中",
+		"order_no": orderNo, "goods_id": goodsID, "pay_amount": uc.getPrice(goodsID),
 	})
 	uc.rdb.Expire(ctx, resultKey, 5*time.Minute)
 
-	// 7. Async order processing (goroutine, replaces RabbitMQ)
+	// 7. Async order processing via gRPC to order service
 	go uc.processOrder(orderNo, userID, goodsID, count)
 
 	return &OrderResult{
-		Success: true, OrderNo: orderNo, ResultId: resultID,
-		Message: "秒杀成功", Status: 1,
+		Success: true, OrderNo: orderNo, ResultId: orderNo,
+		Message: "秒杀成功", Status: 0,
 	}, nil
 }
 
-// GetResult queries the async order result from Redis.
+// GetResult queries the async order result from Redis, keyed by resultID (orderNo).
 func (uc *FlashSaleUsecase) GetResult(ctx context.Context, resultID string) (*OrderResult, error) {
-	key := fmt.Sprintf("fs:result:%s", resultID)
-	data, err := uc.rdb.HGetAll(ctx, key).Result()
+	if resultID == "" {
+		return nil, ErrRateLimited
+	}
+	data, err := uc.rdb.HGetAll(ctx, resultID).Result()
 	if err != nil || len(data) == 0 {
 		return &OrderResult{Status: 0, Message: "处理中"}, nil
 	}
@@ -123,8 +127,59 @@ func (uc *FlashSaleUsecase) getPrice(goodsID int64) int64 {
 }
 
 func (uc *FlashSaleUsecase) processOrder(orderNo string, userID, goodsID int64, count int32) {
-	time.Sleep(100 * time.Millisecond) // simulate processing
-	// TODO: create real order in DB, call order service, etc.
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	price := uc.getPrice(goodsID)
+	title := uc.getTitle(goodsID)
+
+	_, err := uc.orderClient.CreateOrder(ctx, &orderV1.CreateOrderReq{
+		UserId:           userID,
+		Price:            price,
+		CouponPrice:      0,
+		ActualPrice:      price,
+		ConsigneeName:    "秒杀用户",
+		ConsigneePhone:   "00000000000",
+		ConsigneeAddress: "秒杀订单（待完善地址）",
+		Remark:           fmt.Sprintf("秒杀订单 goods=%d count=%d", goodsID, count),
+		Items: []*orderV1.OrderGoodsItem{
+			{
+				GoodsId:    goodsID,
+				GoodsName:  title,
+				GoodsImage: "",
+				SkuId:      0,
+				Count:      count,
+				Price:      price,
+				ActualPrice: price,
+			},
+		},
+	})
+
+	// Update result in Redis keyed by orderNo (matches GetResult query key)
+	if err != nil {
+		uc.rdb.HSet(ctx, orderNo, map[string]interface{}{
+			"status": "3", "message": fmt.Sprintf("订单创建失败: %v", err),
+			"order_no": orderNo, "goods_id": goodsID, "pay_amount": price,
+		})
+		return
+	}
+
+	uc.rdb.HSet(ctx, orderNo, map[string]interface{}{
+		"status": "1", "message": "秒杀成功",
+		"order_no": orderNo, "goods_id": goodsID, "pay_amount": price,
+	})
+	uc.rdb.Expire(ctx, orderNo, 5*time.Minute)
+}
+
+func (uc *FlashSaleUsecase) getTitle(goodsID int64) string {
+	switch goodsID {
+	case 1001:
+		return "iPhone 15 Pro Max"
+	case 1002:
+		return "MacBook Pro M3"
+	default:
+		return fmt.Sprintf("秒杀商品#%d", goodsID)
+	}
 }
 
 // ========== types ==========

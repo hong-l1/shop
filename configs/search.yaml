@@ -1,16 +1,18 @@
 server:
   http:
     addr: 0.0.0.0:8005
-    timeout: 1s
+    timeout: 5s
   grpc:
     addr: 0.0.0.0:9005
-    timeout: 1s
+    timeout: 5s
 data:
   elasticsearch:
     addr: "http://localhost:9200"
     sniff: false
     healthcheck: true
     index: "goods"
+  redis:
+    addr: 43.142.57.35:6379
 binlog:
   server_id: 100
   host: "43.142.57.35"
@@ -19,3 +21,7 @@ binlog:
   password: "root"
   database: "shop"
   table: "goods"
+etcd:
+  endpoints:
+    - "43.142.57.35:2379"
+  dialTimeout: 5s

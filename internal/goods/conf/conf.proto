@@ -10,6 +10,7 @@ message Bootstrap {
   Data data = 2;
   Auth auth = 3;
   Kafka kafka = 4;
+  Etcd etcd = 5;
 }
 
 message Auth {
@@ -53,4 +54,9 @@ message Data {
   }
   Database database = 1;
   Redis redis = 2;
+}
+
+message Etcd{
+  repeated string endpoints = 1;
+  google.protobuf.Duration dial_timeout = 2;
 }

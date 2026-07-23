@@ -19,6 +19,7 @@ type outboxPO struct {
 	Status    int8      `gorm:"column:status;type:tinyint;not null;default:0"`
 	Retries   int       `gorm:"column:retries;not null;default:0"`
 	CreatedAt time.Time `gorm:"column:created_at;autoCreateTime"`
+	UpdatedAt time.Time `gorm:"column:updated_at;autoUpdateTime"`
 }
 
 func (outboxPO) TableName() string { return "outbox" }
@@ -26,20 +27,18 @@ func (outboxPO) TableName() string { return "outbox" }
 func (po *outboxPO) toBiz() *biz.OutboxEntry {
 	return &biz.OutboxEntry{
 		ID:        po.ID,
-		MessageID: po.MessageID,
-		Topic:     po.Topic,
 		Payload:   po.Payload,
+		MessageId: po.MessageID,
 		Status:    biz.OutboxStatus(po.Status),
 		Retries:   po.Retries,
-		CreatedAt: po.CreatedAt,
 	}
 }
 
-func toOutboxPO(e *biz.OutboxEntry) *outboxPO {
+func (r *outboxRepo) toOutboxPO(e *biz.OutboxEntry) *outboxPO {
 	return &outboxPO{
 		ID:        e.ID,
-		MessageID: e.MessageID,
-		Topic:     e.Topic,
+		MessageID: e.MessageId,
+		Topic:     r.topic,
 		Payload:   e.Payload,
 		Status:    int8(e.Status),
 		Retries:   e.Retries,
@@ -49,35 +48,55 @@ func toOutboxPO(e *biz.OutboxEntry) *outboxPO {
 var _ biz.OutboxRepo = (*outboxRepo)(nil)
 
 type outboxRepo struct {
-	data *Data
+	data  *Data
+	topic string
 }
 
 // NewOutboxRepo creates an OutboxRepo implementation.
-func NewOutboxRepo(data *Data) biz.OutboxRepo {
-	return &outboxRepo{data: data}
+func NewOutboxRepo(data *Data, topic string) biz.OutboxRepo {
+	return &outboxRepo{data: data, topic: topic}
 }
 
 func (r *outboxRepo) Insert(ctx context.Context, entry *biz.OutboxEntry) error {
-	return r.data.DB(ctx).Create(toOutboxPO(entry)).Error
+	return r.data.DB(ctx).Create(r.toOutboxPO(entry)).Error
 }
 
-// FetchPending uses SELECT ... FOR UPDATE SKIP LOCKED to avoid contention
-// when multiple instances poll concurrently.
-func (r *outboxRepo) FetchPending(ctx context.Context, limit int) ([]*biz.OutboxEntry, error) {
-	var pos []outboxPO
-	if err := r.data.DB(ctx).
-		Clauses(clause.Locking{Strength: "UPDATE", Options: "SKIP LOCKED"}).
-		Where("status = ?", int8(biz.OutboxStatusPending)).
-		Order("id ASC").
-		Limit(limit).
-		Find(&pos).Error; err != nil {
-		return nil, err
-	}
-	entries := make([]*biz.OutboxEntry, 0, len(pos))
-	for _, po := range pos {
-		entries = append(entries, po.toBiz())
-	}
-	return entries, nil
+// ClaimPending atomically claims up to limit pending rows by marking them status=sending
+// inside a short-lived transaction. The lock is released on commit; the caller then sends
+// to Kafka without holding any DB lock and updates each entry to sent or failed afterwards.
+func (r *outboxRepo) ClaimPending(ctx context.Context, limit int) ([]*biz.OutboxEntry, error) {
+	var entries []*biz.OutboxEntry
+	err := r.data.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var pos []outboxPO
+		if err := tx.
+			Clauses(clause.Locking{Strength: "UPDATE", Options: "SKIP LOCKED"}).
+			Where("status = ?", int8(biz.OutboxStatusPending)).
+			Order("id ASC").
+			Limit(limit).
+			Find(&pos).Error; err != nil {
+			return err
+		}
+		if len(pos) == 0 {
+			return nil
+		}
+		ids := make([]int64, len(pos))
+		for i, po := range pos {
+			ids[i] = po.ID
+		}
+		if err := tx.Model(&outboxPO{}).
+			Where("id IN ?", ids).
+			Update("status", int8(biz.OutboxStatusSending)).Error; err != nil {
+			return err
+		}
+		entries = make([]*biz.OutboxEntry, len(pos))
+		for i, po := range pos {
+			e := po.toBiz()
+			e.Status = biz.OutboxStatusSending
+			entries[i] = e
+		}
+		return nil
+	})
+	return entries, err
 }
 
 func (r *outboxRepo) MarkSent(ctx context.Context, id int64) error {
@@ -105,6 +124,3 @@ func (r *outboxRepo) IncrementRetries(ctx context.Context, id int64) error {
 		Where("id = ?", id).
 		Update("retries", gorm.Expr("retries + 1")).Error
 }
-
-// Ensure gorm/clause import used.
-var _ = clause.Locking{}

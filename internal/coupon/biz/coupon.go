@@ -55,18 +55,11 @@ type Coupon struct {
 }
 
 type UserCoupon struct {
-	ID         int64
-	UserID     int64
-	CouponID   int64
-	CouponName string
-	Amount     int64
-	MinAmount  int64
-	GoodsID    int64
-	Status     CouponStatus
-	OrderID    int64
-	UsedAt     *time.Time
-	ExpireAt   time.Time
-	CreatedAt  time.Time
+	ID       int64
+	UserID   int64
+	CouponID int64
+	Status   CouponStatus
+	ExpireAt time.Time
 }
 
 // ============ repo interfaces ============
@@ -85,7 +78,7 @@ type UserCouponRepo interface {
 	Create(ctx context.Context, uc *UserCoupon) (*UserCoupon, error)
 	FindByID(ctx context.Context, id int64) (*UserCoupon, error)
 	CountByUserAndCoupon(ctx context.Context, userID, couponID int64) (int32, error)
-	UpdateStatus(ctx context.Context, id int64, status CouponStatus, orderID int64) error
+	UpdateStatus(ctx context.Context, id int64, status CouponStatus) error
 	List(ctx context.Context, filter *UserCouponListFilter) ([]*UserCoupon, int32, error)
 	CountAvailable(ctx context.Context, userID int64) (int32, error)
 }
@@ -160,12 +153,10 @@ func (uc *CouponUsecase) Receive(ctx context.Context, userID, couponID int64) (*
 		return nil, ErrCouponNotFound
 	}
 
-	// Check stock
 	if coupon.Received >= coupon.Total {
 		return nil, ErrCouponOutOfStock
 	}
 
-	// Check per-user limit
 	if coupon.PerUserLimit > 0 {
 		count, _ := uc.userCouponRepo.CountByUserAndCoupon(ctx, userID, couponID)
 		if count >= coupon.PerUserLimit {
@@ -173,30 +164,24 @@ func (uc *CouponUsecase) Receive(ctx context.Context, userID, couponID int64) (*
 		}
 	}
 
-	// Calculate expire time
 	expireAt := time.Now().Add(time.Duration(coupon.ExpireDays) * 24 * time.Hour)
 
 	uc2, err := uc.userCouponRepo.Create(ctx, &UserCoupon{
-		UserID:     userID,
-		CouponID:   couponID,
-		CouponName: coupon.Name,
-		Amount:     coupon.Amount,
-		MinAmount:  coupon.MinAmount,
-		GoodsID:    coupon.GoodsID,
-		Status:     CouponStatusAvailable,
-		ExpireAt:   expireAt,
+		UserID:   userID,
+		CouponID: couponID,
+		Status:   CouponStatusAvailable,
+		ExpireAt: expireAt,
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	// Increment received count
 	_ = uc.couponRepo.IncrReceived(ctx, couponID)
 
 	return uc2, nil
 }
 
-func (uc *CouponUsecase) Use(ctx context.Context, id int64, orderID int64) error {
+func (uc *CouponUsecase) Use(ctx context.Context, id int64) error {
 	uc2, err := uc.userCouponRepo.FindByID(ctx, id)
 	if err != nil {
 		return ErrCouponNotFound
@@ -208,10 +193,10 @@ func (uc *CouponUsecase) Use(ctx context.Context, id int64, orderID int64) error
 		return ErrCouponExpired
 	}
 	if time.Now().After(uc2.ExpireAt) {
-		_ = uc.userCouponRepo.UpdateStatus(ctx, id, CouponStatusExpired, 0)
+		_ = uc.userCouponRepo.UpdateStatus(ctx, id, CouponStatusExpired)
 		return ErrCouponExpired
 	}
-	return uc.userCouponRepo.UpdateStatus(ctx, id, CouponStatusUsed, orderID)
+	return uc.userCouponRepo.UpdateStatus(ctx, id, CouponStatusUsed)
 }
 
 func (uc *CouponUsecase) ListUserCoupons(ctx context.Context, filter *UserCouponListFilter) ([]*UserCoupon, int32, error) {
@@ -228,21 +213,16 @@ func (uc *CouponUsecase) CountAvailable(ctx context.Context, userID int64) (int3
 	return uc.userCouponRepo.CountAvailable(ctx, userID)
 }
 
-// AutoIssueNewUserCoupons finds all active NEW_USER type coupons and issues them to the user.
-// Called by Kafka consumer when a new user registers.
 func (uc *CouponUsecase) AutoIssueNewUserCoupons(ctx context.Context, userID int64) error {
 	coupons, err := uc.couponRepo.FindActiveByType(ctx, CouponTypeNewUser)
 	if err != nil {
 		return err
 	}
 
-	issued := 0
 	for _, coupon := range coupons {
-		// Skip if out of stock
 		if coupon.Received >= coupon.Total {
 			continue
 		}
-		// Skip if user already claimed (per_user_limit check)
 		if coupon.PerUserLimit > 0 {
 			count, _ := uc.userCouponRepo.CountByUserAndCoupon(ctx, userID, coupon.ID)
 			if count >= coupon.PerUserLimit {
@@ -252,20 +232,15 @@ func (uc *CouponUsecase) AutoIssueNewUserCoupons(ctx context.Context, userID int
 
 		expireAt := time.Now().Add(time.Duration(coupon.ExpireDays) * 24 * time.Hour)
 		_, err := uc.userCouponRepo.Create(ctx, &UserCoupon{
-			UserID:     userID,
-			CouponID:   coupon.ID,
-			CouponName: coupon.Name,
-			Amount:     coupon.Amount,
-			MinAmount:  coupon.MinAmount,
-			GoodsID:    coupon.GoodsID,
-			Status:     CouponStatusAvailable,
-			ExpireAt:   expireAt,
+			UserID:   userID,
+			CouponID: coupon.ID,
+			Status:   CouponStatusAvailable,
+			ExpireAt: expireAt,
 		})
 		if err != nil {
-			continue // skip failures, don't block others
+			continue
 		}
 		_ = uc.couponRepo.IncrReceived(ctx, coupon.ID)
-		issued++
 	}
 
 	return nil

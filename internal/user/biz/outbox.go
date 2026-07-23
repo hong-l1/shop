@@ -1,9 +1,6 @@
 package biz
 
-import (
-	"context"
-	"time"
-)
+import "context"
 
 // OutboxStatus represents the delivery status of an outbox entry.
 type OutboxStatus int
@@ -12,27 +9,27 @@ const (
 	OutboxStatusPending OutboxStatus = 0
 	OutboxStatusSent    OutboxStatus = 1
 	OutboxStatusFailed  OutboxStatus = -1
+	OutboxStatusSending OutboxStatus = 2
 )
 
 // OutboxEntry is a domain object for an outbox record.
 type OutboxEntry struct {
 	ID        int64
-	MessageID string // globally unique, consumer uses for dedup
-	Topic     string
 	Payload   string
+	MessageId string
 	Status    OutboxStatus
 	Retries   int
-	CreatedAt time.Time
 }
 
 // OutboxRepo persists outbox entries and polls pending messages.
 type OutboxRepo interface {
-	// Insert inserts an entry. Only called inside a TxManager transaction.
+	// Insert inserts a pending entry. Topic and MessageID are handled by the data layer.
 	Insert(ctx context.Context, entry *OutboxEntry) error
 
-	// FetchPending returns up to limit entries with status=pending ordered by id.
-	// Uses SKIP LOCKED to avoid contention between multiple poller instances.
-	FetchPending(ctx context.Context, limit int) ([]*OutboxEntry, error)
+	// ClaimPending atomically selects pending entries (FOR UPDATE SKIP LOCKED),
+	// marks them status=sending, commits, and releases the lock immediately.
+	// The returned entries have status=OutboxStatusSending.
+	ClaimPending(ctx context.Context, limit int) ([]*OutboxEntry, error)
 
 	// MarkSent marks the given entry as delivered (status=1).
 	MarkSent(ctx context.Context, id int64) error

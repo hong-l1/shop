@@ -26,8 +26,7 @@ func (d *Data) DB(ctx context.Context) *gorm.DB {
 	return d.db.WithContext(ctx)
 }
 
-func NewData(logger *slog.Logger) (*Data, func(), error) {
-	dsn := "root:root@tcp(43.142.57.35:13316)/shop_cart?parseTime=True&loc=Local"
+func NewData(dsn string, logger *slog.Logger) (*Data, func(), error) {
 	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{})
 	if err != nil {
 		return nil, nil, err

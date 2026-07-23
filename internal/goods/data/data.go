@@ -3,6 +3,7 @@ package data
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"time"
 
@@ -11,13 +12,12 @@ import (
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 	"shop/internal/goods/biz"
+	"shop/internal/goods/conf"
 )
-
-const dsn = "root:root@tcp(43.142.57.35:13316)/shop_goods?parseTime=True&loc=Local"
 
 // cache TTLs
 const (
-	cacheTTLGoods     = 10 * time.Minute
+	cacheTTLGoods      = 10 * time.Minute
 	cacheTTLCategories = 30 * time.Minute
 )
 
@@ -47,18 +47,21 @@ func (d *Data) DB(ctx context.Context) *gorm.DB {
 	return d.db.WithContext(ctx)
 }
 
-// NewData initializes database and redis connections.
-func NewData(logger *slog.Logger) (*Data, func(), error) {
+// NewData initializes database and redis connections from config.
+func NewData(c *conf.Data, logger *slog.Logger) (*Data, func(), error) {
 	d := &Data{logger: logger}
 
-	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{})
+	db, err := gorm.Open(mysql.Open(c.Database.Source), &gorm.Config{})
 	if err != nil {
 		return nil, nil, err
 	}
 	d.db = db
 
 	rdb := redis.NewClient(&redis.Options{
-		Addr: "43.142.57.35:6379",
+		Network:      c.Redis.Network,
+		Addr:         c.Redis.Addr,
+		ReadTimeout:  c.Redis.ReadTimeout.AsDuration(),
+		WriteTimeout: c.Redis.WriteTimeout.AsDuration(),
 	})
 	d.rdb = rdb
 
@@ -212,7 +215,6 @@ func (r *goodsRepo) UpdateGoods(ctx context.Context, g *biz.Goods) (*biz.Goods, 
 	if err := r.data.DB(ctx).Model(&goodsPO{}).Where("id = ?", po.ID).Updates(po).Error; err != nil {
 		return nil, err
 	}
-	// invalidate goods detail cache
 	r.delCache(ctx, cacheKeyGoods+"*")
 	return r.FindGoodsByID(ctx, g.ID)
 }
@@ -226,13 +228,11 @@ func (r *goodsRepo) DeleteGoods(ctx context.Context, id int64) error {
 }
 
 func (r *goodsRepo) FindGoodsByID(ctx context.Context, id int64) (*biz.Goods, error) {
-	key := cacheKeyGoods + string(rune(id))
-	// try cache
+	key := fmt.Sprintf("%s%d", cacheKeyGoods, id)
 	var g biz.Goods
 	if r.getCache(ctx, key, &g) {
 		return &g, nil
 	}
-	// fallback to db
 	var po goodsPO
 	if err := r.data.DB(ctx).First(&po, id).Error; err != nil {
 		return nil, err
@@ -327,7 +327,6 @@ func (r *goodsRepo) CreateCategory(ctx context.Context, c *biz.Category) (*biz.C
 	if err := r.data.DB(ctx).Create(po).Error; err != nil {
 		return nil, err
 	}
-	// invalidate all category caches
 	r.delCache(ctx, cacheKeyCategories, cacheKeyCategoryBy+"*")
 	return po.toBiz(), nil
 }
@@ -360,9 +359,8 @@ func (r *goodsRepo) DeleteCategory(ctx context.Context, id int64) error {
 }
 
 func (r *goodsRepo) ListCategories(ctx context.Context, parentID int64) ([]*biz.Category, error) {
-	// try cache
 	var categories []*biz.Category
-	cacheKey := cacheKeyCategoryBy + string(rune(parentID))
+	cacheKey := fmt.Sprintf("%s%d", cacheKeyCategoryBy, parentID)
 	if r.getCache(ctx, cacheKey, &categories) {
 		return categories, nil
 	}
@@ -380,7 +378,6 @@ func (r *goodsRepo) ListCategories(ctx context.Context, parentID int64) ([]*biz.
 }
 
 func (r *goodsRepo) GetAllCategories(ctx context.Context) ([]*biz.Category, error) {
-	// try cache
 	var categories []*biz.Category
 	if r.getCache(ctx, cacheKeyCategories, &categories) {
 		return categories, nil

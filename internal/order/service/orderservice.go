@@ -2,6 +2,8 @@ package service
 
 import (
 	"context"
+	"fmt"
+	"net/http"
 
 	pb "shop/api/order/v1"
 	"shop/internal/order/biz"
@@ -9,12 +11,24 @@ import (
 
 type OrderServiceService struct {
 	pb.UnimplementedOrderServiceServer
-	uc    *biz.OrderUsecase
-	payFM *biz.PayFMConfig
+	uc       *biz.OrderUsecase
+	payFM    *biz.PayFMConfig
+	wxPayCfg *biz.WechatPayConfig
+	wxClient *biz.WechatPayClient
 }
 
-func NewOrderServiceService(uc *biz.OrderUsecase, payFM *biz.PayFMConfig) *OrderServiceService {
-	return &OrderServiceService{uc: uc, payFM: payFM}
+func NewOrderServiceService(uc *biz.OrderUsecase, payFM *biz.PayFMConfig, wxPayCfg *biz.WechatPayConfig) *OrderServiceService {
+	var wxClient *biz.WechatPayClient
+	if wxPayCfg != nil && wxPayCfg.MchID != "" {
+		c, err := biz.NewWechatPayClient(wxPayCfg)
+		if err != nil {
+			// Log but don't fail; wechat pay is optional
+			_ = err
+		} else {
+			wxClient = c
+		}
+	}
+	return &OrderServiceService{uc: uc, payFM: payFM, wxPayCfg: wxPayCfg, wxClient: wxClient}
 }
 
 func (s *OrderServiceService) CreateOrder(ctx context.Context, req *pb.CreateOrderReq) (*pb.CreateOrderRes, error) {
@@ -55,9 +69,72 @@ func (s *OrderServiceService) CancelOrder(ctx context.Context, req *pb.CancelOrd
 }
 
 func (s *OrderServiceService) PayOrder(ctx context.Context, req *pb.PayOrderReq) (*pb.PayOrderRes, error) {
-	payURL, payNumber, err := s.uc.PayOrder(ctx, req.GetId(), biz.PayType(req.GetPayType()), s.payFM)
-	if err != nil { return nil, err }
-	return &pb.PayOrderRes{PayUrl: payURL, PayNumber: payNumber}, nil
+	order, err := s.uc.GetOrder(ctx, req.GetId())
+	if err != nil {
+		return nil, biz.ErrOrderNotFound
+	}
+	if order.Status != biz.OrderStatusPending {
+		return nil, biz.ErrOrderInvalidStatus
+	}
+
+	payType := biz.PayType(req.GetPayType())
+
+	switch payType {
+	case biz.PayTypeWechat:
+		if s.wxClient == nil {
+			// Fallback to PayFM if wechat is not configured
+			payURL, payNumber, err := s.uc.PayOrder(ctx, req.GetId(), payType, s.payFM)
+			if err != nil {
+				return nil, err
+			}
+			return &pb.PayOrderRes{PayUrl: payURL, PayNumber: payNumber}, nil
+		}
+		// WeChat Pay v3 Native (扫码支付): no openid needed
+		codeURL, err := s.wxClient.CreateNativeOrder(
+			ctx,
+			order.Number,
+			order.ActualPrice,
+			"商城订单-"+order.Number,
+		)
+		if err != nil {
+			return nil, err
+		}
+		// Return code_url; frontend converts it to a QR code for the user to scan
+		return &pb.PayOrderRes{PayUrl: codeURL, PayNumber: order.Number}, nil
+
+	default:
+		// Alipay / Unionpay → use PayFM mock
+		payURL, payNumber, err := s.uc.PayOrder(ctx, req.GetId(), payType, s.payFM)
+		if err != nil {
+			return nil, err
+		}
+		return &pb.PayOrderRes{PayUrl: payURL, PayNumber: payNumber}, nil
+	}
+}
+
+// HandleWechatCallback handles WeChat Pay v3 payment notification callback.
+// It validates the signature, decrypts the payload, and updates the order status.
+func (s *OrderServiceService) HandleWechatCallback(ctx context.Context, r *http.Request) error {
+	if s.wxClient == nil {
+		return fmt.Errorf("wechat pay not configured")
+	}
+
+	result, err := s.wxClient.HandleNotify(ctx, r)
+	if err != nil {
+		return fmt.Errorf("handle wechat notify: %w", err)
+	}
+
+	if result.IsSuccess() {
+		// Update order status to PAID
+		order, err := s.uc.GetOrderByNumber(ctx, result.OutTradeNo)
+		if err != nil {
+			return fmt.Errorf("order not found: %s", result.OutTradeNo)
+		}
+		return s.uc.UpdatePayStatus(ctx, order.ID, biz.OrderStatusPaid, result.TransactionID)
+	}
+
+	// Payment failed or pending — log but don't change status
+	return nil
 }
 
 func (s *OrderServiceService) PayCallback(ctx context.Context, req *pb.PayCallbackReq) (*pb.PayCallbackRes, error) {

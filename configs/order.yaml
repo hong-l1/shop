@@ -1,10 +1,10 @@
 server:
   http:
     addr: 0.0.0.0:8002
-    timeout: 1s
+    timeout: 5s
   grpc:
     addr: 0.0.0.0:9002
-    timeout: 1s
+    timeout: 5s
 data:
   database:
     driver: mysql
@@ -15,6 +15,42 @@ payfm:
   secret_key: "4acc8e136615f9474dbdf29fe68aabfd"
   pay_type: "alipay"
   notify_url: "http://localhost:8002/v1/order/pay-callback"
+wechat:
+  mch_id: "1701989900"
+  serial_no: "1ABE3F8AF7A25D9DCB30CC472096528B25B03D5F"
+  api_v3_key: "9j23SB2mLjlPGh6XqcpdUHfvRpYEVkyK"
+  app_id: "wxc197a624139348ab"
+  notify_url: "https://business.dayu.club/frontend/notify"
+  refund_notify_url: "https://business.dayu.club/frontend/refundNotify"
+  private_key: |
+    -----BEGIN PRIVATE KEY-----
+    MIIEwAIBADANBgkqhkiG9w0BAQEFAASCBKowggSmAgEAAoIBAQD25MP8IunvTU7J
+    ODc8o4z03g12R6R0aUvUpV9YQtPkDFGi8vPflXLrBEZrc+01L83P2L8XwrdIcGzZ
+    sqtLmR+2IF9/duMYNJQ5p5nwh+KiHyk+/zFAL8o2dNvMsHFSL1l2L++Vnjc4dbYm
+    Sgw4nBjLvBj/FaJhcVlhmNm94IFz4LZ0MmHNLxH1x3Vo79KIVs4q9oFY0spRFt4M
+    v2XQ7o7T7mi0ElL9WwRZ7zcJ5E/obi2l3+7/F5mSdeQnKUcWbsjmzX6sdGNS+zcO
+    z4KWrMb5rPOH5lBKdmT44gQPOA8RoLKgsqmuiBEUzJflloEUF5G2Gkv1WXBBIDMX
+    nc1erzY3AgMBAAECggEBAJrYSW7GOvACDWq4HjSi4tHkvo6zShpUu+GHQnApoZlC
+    fKT1OSy+H4/0Y3IbB+e2rp8v8lGlpqwBDtPOcg58392rGhnoZ2+T8m7ihfLMVsCV
+    SJohFTOLhYh37C7Jbpk75yDv2ZR94WZAtVf4UwfiJs8IjqjVWb1BiOxkIBQtTSNt
+    zcMtsq+Api0stDp1XZxEi3UcvhOxELze8BbgqY9suQVO7d0UuLUuriee5w9R1C/m
+    AvJzvNj2bae1EO8CYMxpfrxdI6OMOwfL2yHukih01i+0QtfDBgQtvGpiooFcy8dX
+    T6OdRyHHmaW8ulWDhx8kYf0qE94mYFmMsE79KIXhN+kCgYEA/YwyhjcF2FJIij5N
+    3WCf21GnhNb38MgWNyP5yVHqdCgA0ZyfXwRi1a6DXiFJ9b9gk8e7N1wGmWZnbyCq
+    ELoG5rIcWXyPlDiIzPmHjAboqx3Rs97w8s8++bYXDJOcM2Tfuyxi8CWlTnzzPJeD
+    QZXX49/obbiUuS51Ev94PSWS3y0CgYEA+UgXo1mzhovXc2Vq3kfx5QFuAhQuPlCh
+    85yDw3J23pZg7iGkG5QgF0MPbZ6Jhsmal04XkU9miSMG+Ra+l59p7PG4ZrKk9aTC
+    Lhs5hoV1VHBsJuCryTKfGNkOMGDDXokta1s+QyXNWD/0HOCu1p4b/x5GJBExq0u2
+    evkKN9gJ6XMCgYEA8gjAPlEOGldJ+fXJ3LcdQn6rHGsdWlOWqWKFUwIIfoOlbHNH
+    y6tjMboam2PJt3bOGaRDenA1uIAB4xpaXgdHCTgjSeVXJlXleU4Gb8w0lQytHziF
+    6DOgWT3SuOW76W+1B3cypy44pDkw9LlpydThtx0KQps+FZxclBsdS7mvf60CgYEA
+    z974JzVT6SyPuyClHzqrUiYBECa38SrYAgdQMRkwWqjXp3vSF1VL9VnscaK0V/uh
+    t+5c5MVrYYwd8nSu9kzuzbE77hemS1javAvjynNbxdABv+G2Ho7h8Jx/ooPuJtUJ
+    VO6/WssZEzAxZitOYJV0Dye1obncy1TVlHI7vRmgGlUCgYEA0EvKNwVeq/52WKl7
+    UAXSRsnHrxGgHcLdGgkvJ4OW565N5vX7rl4QmNRMASOFqD8baL+oPmFhctC/yc83
+    i8tPY3rQROEIV2LTG/EH1BOekBAd43cShwQ177b+MvswRGTTTQhcrPJjYBjDavcQ
+    Ljmc1i2+IPy7qDgJiwEypNCQvfw=
+    -----END PRIVATE KEY-----
 etcd:
   endpoints:
     - "43.142.57.35:2379"

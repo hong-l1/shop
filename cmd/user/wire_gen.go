@@ -30,12 +30,12 @@ func wireApp(confServer *conf.Server, confData *conf.Data, auth *conf.Auth, kafk
 		return nil, nil, err
 	}
 	userRepo := data.NewUserRepo(dataData)
-	outboxRepo := data.NewOutboxRepo(dataData)
 	string2 := biz.ProviderTopic(kafka)
+	outboxRepo := data.NewOutboxRepo(dataData, string2)
 	userUsecase := biz.NewUserUsecase(userRepo, dataData, outboxRepo, string2)
 	userServiceService := service.NewUserServiceService(userUsecase, auth)
 	grpcServer := server.NewGRPCServer(confServer, auth, userServiceService)
-	httpServer := server.NewHTTPServer(confServer, auth, userServiceService)
+	httpServer := server.NewHTTPServer(confServer, auth, logger, userServiceService)
 	app := newApp(logger, grpcServer, httpServer, registry)
 	return app, func() {
 		cleanup()

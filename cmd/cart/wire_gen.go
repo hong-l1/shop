@@ -6,18 +6,22 @@ package main
 
 import (
 	"log/slog"
+
 	"github.com/go-kratos/kratos/contrib/registry/etcd/v3"
 	"github.com/go-kratos/kratos/v3"
 	"shop/internal/cart/biz"
 	"shop/internal/cart/data"
 	"shop/internal/cart/server"
 	"shop/internal/cart/service"
+
 	_ "go.uber.org/automaxprocs"
 )
 
-func wireApp(reg *etcd.Registry, logger *slog.Logger) (*kratos.App, func(), error) {
-	dataData, cleanup, err := data.NewData(logger)
-	if err != nil { return nil, nil, err }
+func wireApp(dsn string, reg *etcd.Registry, logger *slog.Logger) (*kratos.App, func(), error) {
+	dataData, cleanup, err := data.NewData(dsn, logger)
+	if err != nil {
+		return nil, nil, err
+	}
 	cartRepo := data.NewCartRepo(dataData)
 	cartUsecase := biz.NewCartUsecase(cartRepo)
 	cartServiceService := service.NewCartServiceService(cartUsecase)

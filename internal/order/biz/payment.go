@@ -114,7 +114,7 @@ func (uc *OrderUsecase) HandlePayCallback(ctx context.Context, orderNo, callback
 	}
 
 	// 核销优惠券 (gRPC, best effort, use coupon from order)
-	_ = MarkCouponUsedGRPC(ctx, uc.clients, order.UserCouponID, order.ID)
+	_ = MarkCouponUsedGRPC(ctx, uc.clients, order.UserCouponID)
 
 	return nil
 }

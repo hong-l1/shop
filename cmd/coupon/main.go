@@ -5,7 +5,6 @@ import (
 	"flag"
 	"log/slog"
 	"os"
-	"strings"
 	"time"
 
 	"github.com/go-kratos/kratos/contrib/registry/etcd/v3"
@@ -30,33 +29,56 @@ func newApp(logger *slog.Logger, gs *grpc.Server, hs *http.Server, reg *etcd.Reg
 
 func main() {
 	flag.Parse()
-	f, _ := os.OpenFile("log.txt", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+	f, _ := os.OpenFile("logs/shop_coupon.log", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
 	defer f.Close()
 	logger := klog.NewLogger(slog.NewJSONHandler(f, &slog.HandlerOptions{AddSource: true, Level: slog.LevelInfo})).With(slog.String("service.id", id), slog.String("service.name", Name), slog.String("service.version", Version))
 
 	type rawCfg struct {
+		Data struct {
+			Database struct {
+				Source string `yaml:"source"`
+			} `yaml:"database"`
+		} `yaml:"data"`
 		Kafka struct {
-			Brokers []string `yaml:"brokers"`; Topic string `yaml:"topic"`; GroupID string `yaml:"group_id"`
+			Brokers []string `yaml:"brokers"`
+			Topic   string   `yaml:"topic"`
+			GroupID string   `yaml:"group_id"`
 		} `yaml:"kafka"`
+		Etcd struct {
+			Endpoints []string `yaml:"endpoints"`
+		} `yaml:"etcd"`
 	}
 	var rc rawCfg
 	c := config.New(config.WithSource(file.NewSource(flagconf)))
 	defer c.Close()
-	if err := c.Load(); err != nil { panic(err) }
-	if err := c.Scan(&rc); err != nil { panic(err) }
+	if err := c.Load(); err != nil {
+		panic(err)
+	}
+	if err := c.Scan(&rc); err != nil {
+		panic(err)
+	}
 
-	etcdClient, _ := clientv3.New(clientv3.Config{Endpoints: []string{"43.142.57.35:2379"}, DialTimeout: 5 * time.Second})
+	etcdClient, err := clientv3.New(clientv3.Config{
+		Endpoints:   rc.Etcd.Endpoints,
+		DialTimeout: 5 * time.Second,
+	})
+	if err != nil {
+		panic(err)
+	}
 	reg := etcd.New(etcdClient)
 
-	app, uc, cleanup, err := wireApp(reg, logger)
-	if err != nil { panic(err) }
+	app, uc, cleanup, err := wireApp(rc.Data.Database.Source, reg, logger)
+	if err != nil {
+		panic(err)
+	}
 	defer cleanup()
 
 	consumer := biz.NewConsumer(rc.Kafka.Brokers, rc.Kafka.Topic, rc.Kafka.GroupID, uc, logger)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	go consumer.Start(ctx)
-	logger.Info("coupon kafka consumer started", "topic", rc.Kafka.Topic, "brokers", strings.Join(rc.Kafka.Brokers, ","))
+	go consumer.Start(context.Background())
+	defer consumer.Stop()
+
 	logger.Info("coupon service starting")
-	if err := app.Run(); err != nil { panic(err) }
+	if err := app.Run(); err != nil {
+		panic(err)
+	}
 }

@@ -25,19 +25,50 @@ func newApp(logger *slog.Logger, gs *grpc.Server, hs *http.Server, reg *etcd.Reg
 	return kratos.New(kratos.ID(id), kratos.Name(Name), kratos.Version(Version), kratos.Metadata(map[string]string{}), kratos.Logger(logger), kratos.Server(gs, hs), kratos.Registrar(reg))
 }
 
+type rawCfg struct {
+	Data struct {
+		Database struct {
+			Source string `yaml:"source"`
+		} `yaml:"database"`
+	} `yaml:"data"`
+	Etcd struct {
+		Endpoints []string `yaml:"endpoints"`
+	} `yaml:"etcd"`
+}
+
 func main() {
 	flag.Parse()
-	f, _ := os.OpenFile("log.txt", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+	f, _ := os.OpenFile("logs/shop_cart.log", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
 	defer f.Close()
 	logger := klog.NewLogger(slog.NewJSONHandler(f, &slog.HandlerOptions{AddSource: true, Level: slog.LevelInfo})).With(slog.String("service.id", id), slog.String("service.name", Name), slog.String("service.version", Version))
+
 	c := config.New(config.WithSource(file.NewSource(flagconf)))
 	defer c.Close()
-	if err := c.Load(); err != nil { panic(err) }
-	etcdClient, _ := clientv3.New(clientv3.Config{Endpoints: []string{"43.142.57.35:2379"}, DialTimeout: 5 * time.Second})
+	if err := c.Load(); err != nil {
+		panic(err)
+	}
+	var rc rawCfg
+	if err := c.Scan(&rc); err != nil {
+		panic(err)
+	}
+
+	etcdClient, err := clientv3.New(clientv3.Config{
+		Endpoints:   rc.Etcd.Endpoints,
+		DialTimeout: 5 * time.Second,
+	})
+	if err != nil {
+		panic(err)
+	}
 	reg := etcd.New(etcdClient)
-	app, cleanup, err := wireApp(reg, logger)
-	if err != nil { panic(err) }
+
+	app, cleanup, err := wireApp(rc.Data.Database.Source, reg, logger)
+	if err != nil {
+		panic(err)
+	}
 	defer cleanup()
+
 	logger.Info("cart service starting")
-	if err := app.Run(); err != nil { panic(err) }
+	if err := app.Run(); err != nil {
+		panic(err)
+	}
 }

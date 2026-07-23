@@ -30,15 +30,32 @@ func newApp(logger *slog.Logger, gs *grpc.Server, hs *http.Server, reg *etcd.Reg
 
 func main() {
 	flag.Parse()
-	f, _ := os.OpenFile("log.txt", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+	f, _ := os.OpenFile("logs/shop_order.log", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
 	defer f.Close()
 	logger := klog.NewLogger(slog.NewJSONHandler(f, &slog.HandlerOptions{AddSource: true, Level: slog.LevelInfo})).With(slog.String("service.id", id), slog.String("service.name", Name), slog.String("service.version", Version))
 
 	type rawCfg struct {
+		Data struct {
+			Database struct {
+				Source string `yaml:"source"`
+			} `yaml:"database"`
+		} `yaml:"data"`
 		PayFM struct {
-			APIBaseURL string `yaml:"api_base_url"`; MerchantNum string `yaml:"merchant_num"`
-			SecretKey string `yaml:"secret_key"`; PayType string `yaml:"pay_type"`; NotifyURL string `yaml:"notify_url"`
+			APIBaseURL  string `yaml:"api_base_url"`
+			MerchantNum string `yaml:"merchant_num"`
+			SecretKey   string `yaml:"secret_key"`
+			PayType     string `yaml:"pay_type"`
+			NotifyURL   string `yaml:"notify_url"`
 		} `yaml:"payfm"`
+		Wechat struct {
+			MchID           string `yaml:"mch_id"`
+			SerialNo        string `yaml:"serial_no"`
+			APIv3Key        string `yaml:"api_v3_key"`
+			AppID           string `yaml:"app_id"`
+			NotifyURL       string `yaml:"notify_url"`
+			RefundNotifyURL string `yaml:"refund_notify_url"`
+			PrivateKeyPEM   string `yaml:"private_key"`
+		} `yaml:"wechat"`
 		Etcd struct {
 			Endpoints []string `yaml:"endpoints"`
 		} `yaml:"etcd"`
@@ -52,6 +69,11 @@ func main() {
 	payFM := &biz.PayFMConfig{
 		APIBaseURL: rc.PayFM.APIBaseURL, MerchantNum: rc.PayFM.MerchantNum,
 		SecretKey: rc.PayFM.SecretKey, PayType: rc.PayFM.PayType, NotifyURL: rc.PayFM.NotifyURL,
+	}
+	wxPayCfg := &biz.WechatPayConfig{
+		MchID: rc.Wechat.MchID, SerialNo: rc.Wechat.SerialNo, APIv3Key: rc.Wechat.APIv3Key,
+		AppID: rc.Wechat.AppID, NotifyURL: rc.Wechat.NotifyURL, RefundNotifyURL: rc.Wechat.RefundNotifyURL,
+		PrivateKeyPEM: rc.Wechat.PrivateKeyPEM,
 	}
 
 	// etcd client for both service registry and gRPC discovery
@@ -68,7 +90,7 @@ func main() {
 
 	clients := &biz.GRPCClients{GoodsConn: goodsConn, CartConn: cartConn, CouponConn: couponConn}
 
-	app, cleanup, err := wireApp(payFM, clients, reg, logger)
+	app, cleanup, err := wireApp(rc.Data.Database.Source, payFM, wxPayCfg, clients, reg, logger)
 	if err != nil { panic(err) }
 	defer cleanup()
 	defer goodsConn.Close()

@@ -1,10 +1,10 @@
 server:
   http:
-    addr: 0.0.0.0:8000
-    timeout: 1s
+    addr: 0.0.0.0:8001
+    timeout: 5s
   grpc:
-    addr: 0.0.0.0:9000
-    timeout: 1s
+    addr: 0.0.0.0:9001
+    timeout: 5s
 data:
   database:
     driver: mysql
@@ -21,3 +21,7 @@ kafka:
   brokers:
     - "43.142.57.35:9092"
   topic: "user.registered"
+etcd:
+  endpoints:
+    - "43.142.57.35:2379"
+  dialTimeout: 5s

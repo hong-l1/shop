@@ -113,6 +113,17 @@ func (uc *OrderUsecase) ReceiveOrder(ctx context.Context, id int64) error {
 	return uc.repo.ReceiveOrder(ctx, id)
 }
 
+func (uc *OrderUsecase) GetOrderByNumber(ctx context.Context, number string) (*Order, error) {
+	if number == "" { return nil, ErrOrderInvalidArgument }
+	o, err := uc.repo.FindByNumber(ctx, number)
+	if err != nil { return nil, ErrOrderNotFound }
+	return o, nil
+}
+
+func (uc *OrderUsecase) UpdatePayStatus(ctx context.Context, id int64, status OrderStatus, payNumber string) error {
+	return uc.repo.UpdatePayStatus(ctx, id, status, payNumber)
+}
+
 type OrderGoodsItem struct { GoodsID int64; GoodsName string; GoodsImage string; SkuID int64; Count int32; Price int64; CouponPrice int64; ActualPrice int64; Remark string }
 
 func generateOrderNumber() string {

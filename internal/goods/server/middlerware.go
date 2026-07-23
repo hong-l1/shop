@@ -28,7 +28,7 @@ func JWTAuth(auth *conf.Auth) middleware.Middleware {
 	secret := auth.GetJwt().GetSecret()
 	return func(handler middleware.Handler) middleware.Handler {
 		return func(ctx context.Context, req any) (any, error) {
-			tr, ok := transport.FromClientContext(ctx)
+			tr, ok := transport.FromServerContext(ctx)
 			if !ok {
 				return nil, status.Errorf(codes.Unauthenticated, "missing transport context")
 			}

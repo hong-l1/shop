@@ -3,7 +3,7 @@ syntax = "proto3";
 package user.v1;
 
 import "google/api/annotations.proto";
-import "google/api/field_behavior.proto";
+import "validate/validate.proto";
 option go_package = "shop/api/user/v1;v1";
 
 service UserService{
@@ -18,6 +18,13 @@ service UserService{
   rpc UserRegister(UserRegisterReq)returns (UserRegisterRes){
     option (google.api.http)={
       post:"/v1/user/register"
+      body:"*"
+    };
+  }
+  //Admin注册
+  rpc AdminRegister(AdminRegisterReq)returns (AdminRegisterRes){
+    option (google.api.http)={
+      post:"/v1/admin/register"
       body:"*"
     };
   }
@@ -44,8 +51,8 @@ service UserService{
 }
 
 message UserInfoLoginReq{
-  string name = 1 ;      // 用户名
-  string password =2 ;  // 密码
+  string name = 1 [(validate.rules).string.min_len = 3];      // 用户名
+  string password =2 [(validate.rules).string.min_len = 6];  // 密码
 }
 
 message UserInfoLoginRes{
@@ -56,21 +63,34 @@ message UserInfoLoginRes{
 }
 
 message UserRegisterReq{
-  string name = 1;          // 用户名
-  string password = 2;      // 密码
+  string name = 1[(validate.rules).string.min_len = 3];          // 用户名
+  string password = 2[(validate.rules).string.min_len = 6];      // 密码
   string avatar = 3;        // 头像
-  int32  sex = 4;            // 1男 0女
-  string secret_answer = 5; // 密保问题的答案
+  int32  sex = 4[(validate.rules).int32={in:[0,1]}];            // 1男 0女
+  string secret_answer = 5[(validate.rules).string.min_len = 1]; // 密保问题的答案
 }
 
 message UserRegisterRes{
   int64 id =1;
 }
 
+message AdminRegisterReq{
+  string name = 1[(validate.rules).string.min_len=3];          // 用户名
+  string password = 2[(validate.rules).string.min_len = 6];      // 密码
+  string avatar = 3;        // 头像
+  int32  sex = 4[(validate.rules).int32={in:[0,1]}];            // 1男 0女
+  string secret_answer = 5[(validate.rules).string.min_len = 1]; // 密保问题的答案
+  string role = 6[(validate.rules).string.const="admin"];           // 角色 admin
+}
+
+message AdminRegisterRes{
+  int64 id =1;
+}
+
 message UserInfoUpdatePasswordReq{
-    int64 id =1;
-    string answer =2;
-    string password=3;
+    int64 id =1[(validate.rules).int64={gt:0}];
+    string answer =2[(validate.rules).string.min_len = 6];
+    string password=3[(validate.rules).string.min_len = 6];
 }
 
 message UserInfoUpdatePasswordRes{
@@ -78,7 +98,7 @@ message UserInfoUpdatePasswordRes{
 }
 
 message UserInfoUpdateReq {
-  UserInfoBase user_info =1;
+  UserInfoBase user_info =1[(validate.rules).message.required=true];
 }
 
 message UserInfoUpdateRes{
@@ -86,7 +106,7 @@ message UserInfoUpdateRes{
 }
 
 message UserInfoReq{
-  int64 id =1;
+  int64 id =1[(validate.rules).int64={gt:0}];
 }
 
 message UserInfoRes{
@@ -98,6 +118,5 @@ message UserInfoBase{
   string name = 2; //昵称
   string avatar = 3; //头像
   int32 sex = 4;// 男1 女0
-  string phone = 5; // 手机号
-  string role = 6; // 角色 user/admin
+  string role = 5; // 角色 user/admin
 }

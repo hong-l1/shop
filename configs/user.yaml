@@ -1,14 +1,14 @@
 server:
   http:
     addr: 0.0.0.0:8000
-    timeout: 1s
+    timeout: 5s
   grpc:
     addr: 0.0.0.0:9000
-    timeout: 1s
+    timeout: 5s
 data:
   database:
     driver: mysql
-    source: root:root@tcp(43.142.57.35:13316)/shop_user?parseTime=True&loc=Local
+    source: root:root@tcp(43.142.57.35:13316)/shop_user?parseTime=True&loc=Local&readTimeout=3s&writeTimeout=3s&timeout=3s
   redis:
     addr: 43.142.57.35:6379
     read_timeout: 0.2s
@@ -21,3 +21,7 @@ kafka:
   brokers:
     - "43.142.57.35:9092"
   topic: "user.registered"
+etcd:
+  endpoints:
+    - "43.142.57.35:2379"
+  dialTimeout: 5s

@@ -26,8 +26,8 @@ type Data struct {
 
 func (d *Data) DB(ctx context.Context) *gorm.DB { return d.db.WithContext(ctx) }
 
-func NewData(logger *slog.Logger) (*Data, func(), error) {
-	dsn := "root:root@tcp(43.142.57.35:13316)/shop_coupon?parseTime=True&loc=Local"
+func NewData(dsn string, logger *slog.Logger) (*Data, func(), error) {
+	
 	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{})
 	if err != nil {
 		return nil, nil, err
@@ -68,34 +68,20 @@ func (po *couponPO) toBiz() *biz.Coupon {
 }
 
 type userCouponPO struct {
-	ID         int64  `gorm:"primaryKey;autoIncrement"`
-	UserID     int64  `gorm:"column:user_id;index;not null"`
-	CouponID   int64  `gorm:"column:coupon_id;not null"`
-	CouponName string `gorm:"column:coupon_name;type:varchar(100)"`
-	Amount     int64  `gorm:"column:amount;not null"`
-	MinAmount  int64  `gorm:"column:min_amount;default:0"`
-	GoodsID    int64  `gorm:"column:goods_id;default:0"`
-	Status     int32  `gorm:"column:status;default:1"`
-	OrderID    int64  `gorm:"column:order_id;default:0"`
-	UsedAt     *int64 `gorm:"column:used_at"`
-	ExpireAt   int64  `gorm:"column:expire_at;not null"`
-	CreatedAt  int64  `gorm:"column:created_at;autoCreateTime:milli"`
+	ID       int64 `gorm:"primaryKey;autoIncrement"`
+	UserID   int64 `gorm:"column:user_id;index;not null"`
+	CouponID int64 `gorm:"column:coupon_id;not null"`
+	Status   int32 `gorm:"column:status;default:1"`
+	ExpireAt int64 `gorm:"column:expire_at;not null"`
 }
 
 func (userCouponPO) TableName() string { return "user_coupons" }
 
 func (po *userCouponPO) toBiz() *biz.UserCoupon {
-	uc := &biz.UserCoupon{
-		ID: po.ID, UserID: po.UserID, CouponID: po.CouponID, CouponName: po.CouponName,
-		Amount: po.Amount, MinAmount: po.MinAmount, GoodsID: po.GoodsID,
-		Status: biz.CouponStatus(po.Status), OrderID: po.OrderID,
-		ExpireAt: time.UnixMilli(po.ExpireAt), CreatedAt: time.UnixMilli(po.CreatedAt),
+	return &biz.UserCoupon{
+		ID: po.ID, UserID: po.UserID, CouponID: po.CouponID,
+		Status: biz.CouponStatus(po.Status), ExpireAt: time.UnixMilli(po.ExpireAt),
 	}
-	if po.UsedAt != nil {
-		t := time.UnixMilli(*po.UsedAt)
-		uc.UsedAt = &t
-	}
-	return uc
 }
 
 // ============ couponRepo ============
@@ -180,8 +166,7 @@ func NewUserCouponRepo(data *Data) *userCouponRepo { return &userCouponRepo{data
 
 func (r *userCouponRepo) Create(ctx context.Context, uc *biz.UserCoupon) (*biz.UserCoupon, error) {
 	po := &userCouponPO{
-		UserID: uc.UserID, CouponID: uc.CouponID, CouponName: uc.CouponName,
-		Amount: uc.Amount, MinAmount: uc.MinAmount, GoodsID: uc.GoodsID,
+		UserID: uc.UserID, CouponID: uc.CouponID,
 		Status: int32(uc.Status), ExpireAt: uc.ExpireAt.UnixMilli(),
 	}
 	if err := r.data.DB(ctx).Create(po).Error; err != nil {
@@ -207,12 +192,9 @@ func (r *userCouponRepo) CountByUserAndCoupon(ctx context.Context, userID, coupo
 	return int32(count), nil
 }
 
-func (r *userCouponRepo) UpdateStatus(ctx context.Context, id int64, status biz.CouponStatus, orderID int64) error {
-	updates := map[string]interface{}{"status": int32(status), "order_id": orderID}
-	if status == biz.CouponStatusUsed {
-		updates["used_at"] = time.Now().UnixMilli()
-	}
-	return r.data.DB(ctx).Model(&userCouponPO{}).Where("id = ?", id).Updates(updates).Error
+func (r *userCouponRepo) UpdateStatus(ctx context.Context, id int64, status biz.CouponStatus) error {
+	return r.data.DB(ctx).Model(&userCouponPO{}).Where("id = ?", id).
+		Update("status", int32(status)).Error
 }
 
 func (r *userCouponRepo) List(ctx context.Context, filter *biz.UserCouponListFilter) ([]*biz.UserCoupon, int32, error) {
@@ -222,7 +204,7 @@ func (r *userCouponRepo) List(ctx context.Context, filter *biz.UserCouponListFil
 	}
 	var total int64; q.Count(&total)
 	var pos []userCouponPO
-	q.Order("created_at DESC").Limit(int(filter.PageSize)).Offset(int((filter.Page-1)*filter.PageSize)).Find(&pos)
+	q.Order("id DESC").Limit(int(filter.PageSize)).Offset(int((filter.Page-1)*filter.PageSize)).Find(&pos)
 	items := make([]*biz.UserCoupon, len(pos))
 	for i := range pos { items[i] = pos[i].toBiz() }
 	return items, int32(total), nil

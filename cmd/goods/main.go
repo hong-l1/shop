@@ -2,12 +2,11 @@ package main
 
 import (
 	"flag"
-	"log/slog"
-	"os"
-	"time"
-
 	"github.com/go-kratos/kratos/contrib/registry/etcd/v3"
 	"github.com/go-kratos/kratos/v3"
+	"log/slog"
+	"os"
+
 	"github.com/go-kratos/kratos/v3/config"
 	"github.com/go-kratos/kratos/v3/config/file"
 	klog "github.com/go-kratos/kratos/v3/log"
@@ -35,9 +34,16 @@ func newApp(logger *slog.Logger, gs *grpc.Server, hs *http.Server, reg *etcd.Reg
 	)
 }
 
+func newEtcdClient(c *conf.Etcd) (*clientv3.Client, error) {
+	return clientv3.New(clientv3.Config{
+		Endpoints:   c.GetEndpoints(),
+		DialTimeout: c.GetDialTimeout().AsDuration(),
+	})
+}
+
 func main() {
 	flag.Parse()
-	f, _ := os.OpenFile("log.txt", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+	f, _ := os.OpenFile("logs/shop_goods.log", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
 	defer f.Close()
 	logger := klog.NewLogger(
 		slog.NewJSONHandler(f, &slog.HandlerOptions{AddSource: true, Level: slog.LevelInfo}),
@@ -45,19 +51,28 @@ func main() {
 
 	c := config.New(config.WithSource(file.NewSource(flagconf)))
 	defer c.Close()
-	if err := c.Load(); err != nil { panic(err) }
+	if err := c.Load(); err != nil {
+		panic(err)
+	}
 	var bc conf.Bootstrap
-	if err := c.Scan(&bc); err != nil { panic(err) }
+	if err := c.Scan(&bc); err != nil {
+		panic(err)
+	}
 
-	etcdClient, _ := clientv3.New(clientv3.Config{
-		Endpoints: []string{"43.142.57.35:2379"}, DialTimeout: 5 * time.Second,
-	})
+	etcdClient, err := newEtcdClient(bc.Etcd)
+	if err != nil {
+		panic(err)
+	}
 	reg := etcd.New(etcdClient)
 
-	app, cleanup, err := wireApp(bc.Auth, reg, logger)
-	if err != nil { panic(err) }
+	app, cleanup, err := wireApp(bc.Server, bc.Data, bc.Auth, reg, logger)
+	if err != nil {
+		panic(err)
+	}
 	defer cleanup()
 
 	logger.Info("goods service starting")
-	if err := app.Run(); err != nil { panic(err) }
+	if err := app.Run(); err != nil {
+		panic(err)
+	}
 }

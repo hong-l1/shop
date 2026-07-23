@@ -103,7 +103,7 @@ func (s *UserCouponServiceService) Receive(ctx context.Context, req *pb.ReceiveC
 }
 
 func (s *UserCouponServiceService) Use(ctx context.Context, req *pb.UseCouponReq) (*pb.UseCouponRes, error) {
-	return &pb.UseCouponRes{}, s.uc.Use(ctx, req.GetId(), req.GetOrderId())
+	return &pb.UseCouponRes{}, s.uc.Use(ctx, req.GetId())
 }
 
 func (s *UserCouponServiceService) ListUserCoupons(ctx context.Context, req *pb.ListUserCouponsReq) (*pb.ListUserCouponsRes, error) {
@@ -130,14 +130,8 @@ func (s *UserCouponServiceService) CountAvailable(ctx context.Context, req *pb.C
 }
 
 func userCouponToPB(uc *biz.UserCoupon) *pb.UserCouponInfo {
-	pb := &pb.UserCouponInfo{
-		Id: uc.ID, UserId: uc.UserID, CouponId: uc.CouponID, CouponName: uc.CouponName,
-		Amount: uc.Amount, MinAmount: uc.MinAmount, GoodsId: uc.GoodsID,
-		Status: pb.CouponStatus(uc.Status), OrderId: uc.OrderID,
-		ExpireAt: uc.ExpireAt.UnixMilli(), CreatedAt: uc.CreatedAt.UnixMilli(),
+	return &pb.UserCouponInfo{
+		Id: uc.ID, UserId: uc.UserID, CouponId: uc.CouponID,
+		Status: pb.CouponStatus(uc.Status), ExpireAt: uc.ExpireAt.UnixMilli(),
 	}
-	if uc.UsedAt != nil {
-		pb.UsedAt = uc.UsedAt.UnixMilli()
-	}
-	return pb
 }

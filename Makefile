@@ -1,7 +1,7 @@
 GOHOSTOS:=$(shell go env GOHOSTOS)
 GOPATH:=$(shell go env GOPATH)
 VERSION=$(shell git describe --tags --always)
-API_PROTO_FILES=api/user/v1/user_error.proto
+API_PROTO_FILES=api/user/v1/user.proto
 
 .PHONY: init
 # init env
@@ -66,3 +66,14 @@ help:
 .PHONY: user
 user:
 	kratos proto server api/user/v1/user.proto -t internal/service
+.PHONY: validate
+# generate validate proto
+
+.PHONY: validate
+# generate validate proto
+validate:
+	protoc --proto_path=. \
+           --proto_path=./third_party \
+           --go_out=paths=source_relative:. \
+           --validate_out=paths=source_relative,lang=go:. \
+           $(API_PROTO_FILES)

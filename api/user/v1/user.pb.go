@@ -7,6 +7,7 @@
 package v1
 
 import (
+	_ "github.com/envoyproxy/protoc-gen-validate/validate"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -262,6 +263,134 @@ func (x *UserRegisterRes) GetId() int64 {
 	return 0
 }
 
+type AdminRegisterReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`                                     // 用户名
+	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`                             // 密码
+	Avatar        string                 `protobuf:"bytes,3,opt,name=avatar,proto3" json:"avatar,omitempty"`                                 // 头像
+	Sex           int32                  `protobuf:"varint,4,opt,name=sex,proto3" json:"sex,omitempty"`                                      // 1男 0女
+	SecretAnswer  string                 `protobuf:"bytes,5,opt,name=secret_answer,json=secretAnswer,proto3" json:"secret_answer,omitempty"` // 密保问题的答案
+	Role          string                 `protobuf:"bytes,6,opt,name=role,proto3" json:"role,omitempty"`                                     // 角色 admin
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminRegisterReq) Reset() {
+	*x = AdminRegisterReq{}
+	mi := &file_api_user_v1_user_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminRegisterReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminRegisterReq) ProtoMessage() {}
+
+func (x *AdminRegisterReq) ProtoReflect() protoreflect.Message {
+	mi := &file_api_user_v1_user_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminRegisterReq.ProtoReflect.Descriptor instead.
+func (*AdminRegisterReq) Descriptor() ([]byte, []int) {
+	return file_api_user_v1_user_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *AdminRegisterReq) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AdminRegisterReq) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+func (x *AdminRegisterReq) GetAvatar() string {
+	if x != nil {
+		return x.Avatar
+	}
+	return ""
+}
+
+func (x *AdminRegisterReq) GetSex() int32 {
+	if x != nil {
+		return x.Sex
+	}
+	return 0
+}
+
+func (x *AdminRegisterReq) GetSecretAnswer() string {
+	if x != nil {
+		return x.SecretAnswer
+	}
+	return ""
+}
+
+func (x *AdminRegisterReq) GetRole() string {
+	if x != nil {
+		return x.Role
+	}
+	return ""
+}
+
+type AdminRegisterRes struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminRegisterRes) Reset() {
+	*x = AdminRegisterRes{}
+	mi := &file_api_user_v1_user_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminRegisterRes) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminRegisterRes) ProtoMessage() {}
+
+func (x *AdminRegisterRes) ProtoReflect() protoreflect.Message {
+	mi := &file_api_user_v1_user_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminRegisterRes.ProtoReflect.Descriptor instead.
+func (*AdminRegisterRes) Descriptor() ([]byte, []int) {
+	return file_api_user_v1_user_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *AdminRegisterRes) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
 type UserInfoUpdatePasswordReq struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -273,7 +402,7 @@ type UserInfoUpdatePasswordReq struct {
 
 func (x *UserInfoUpdatePasswordReq) Reset() {
 	*x = UserInfoUpdatePasswordReq{}
-	mi := &file_api_user_v1_user_proto_msgTypes[4]
+	mi := &file_api_user_v1_user_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -285,7 +414,7 @@ func (x *UserInfoUpdatePasswordReq) String() string {
 func (*UserInfoUpdatePasswordReq) ProtoMessage() {}
 
 func (x *UserInfoUpdatePasswordReq) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_user_proto_msgTypes[4]
+	mi := &file_api_user_v1_user_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -298,7 +427,7 @@ func (x *UserInfoUpdatePasswordReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserInfoUpdatePasswordReq.ProtoReflect.Descriptor instead.
 func (*UserInfoUpdatePasswordReq) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_user_proto_rawDescGZIP(), []int{4}
+	return file_api_user_v1_user_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *UserInfoUpdatePasswordReq) GetId() int64 {
@@ -331,7 +460,7 @@ type UserInfoUpdatePasswordRes struct {
 
 func (x *UserInfoUpdatePasswordRes) Reset() {
 	*x = UserInfoUpdatePasswordRes{}
-	mi := &file_api_user_v1_user_proto_msgTypes[5]
+	mi := &file_api_user_v1_user_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -343,7 +472,7 @@ func (x *UserInfoUpdatePasswordRes) String() string {
 func (*UserInfoUpdatePasswordRes) ProtoMessage() {}
 
 func (x *UserInfoUpdatePasswordRes) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_user_proto_msgTypes[5]
+	mi := &file_api_user_v1_user_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -356,7 +485,7 @@ func (x *UserInfoUpdatePasswordRes) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserInfoUpdatePasswordRes.ProtoReflect.Descriptor instead.
 func (*UserInfoUpdatePasswordRes) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_user_proto_rawDescGZIP(), []int{5}
+	return file_api_user_v1_user_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *UserInfoUpdatePasswordRes) GetId() int64 {
@@ -375,7 +504,7 @@ type UserInfoUpdateReq struct {
 
 func (x *UserInfoUpdateReq) Reset() {
 	*x = UserInfoUpdateReq{}
-	mi := &file_api_user_v1_user_proto_msgTypes[6]
+	mi := &file_api_user_v1_user_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -387,7 +516,7 @@ func (x *UserInfoUpdateReq) String() string {
 func (*UserInfoUpdateReq) ProtoMessage() {}
 
 func (x *UserInfoUpdateReq) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_user_proto_msgTypes[6]
+	mi := &file_api_user_v1_user_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -400,7 +529,7 @@ func (x *UserInfoUpdateReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserInfoUpdateReq.ProtoReflect.Descriptor instead.
 func (*UserInfoUpdateReq) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_user_proto_rawDescGZIP(), []int{6}
+	return file_api_user_v1_user_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *UserInfoUpdateReq) GetUserInfo() *UserInfoBase {
@@ -419,7 +548,7 @@ type UserInfoUpdateRes struct {
 
 func (x *UserInfoUpdateRes) Reset() {
 	*x = UserInfoUpdateRes{}
-	mi := &file_api_user_v1_user_proto_msgTypes[7]
+	mi := &file_api_user_v1_user_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -431,7 +560,7 @@ func (x *UserInfoUpdateRes) String() string {
 func (*UserInfoUpdateRes) ProtoMessage() {}
 
 func (x *UserInfoUpdateRes) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_user_proto_msgTypes[7]
+	mi := &file_api_user_v1_user_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -444,7 +573,7 @@ func (x *UserInfoUpdateRes) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserInfoUpdateRes.ProtoReflect.Descriptor instead.
 func (*UserInfoUpdateRes) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_user_proto_rawDescGZIP(), []int{7}
+	return file_api_user_v1_user_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *UserInfoUpdateRes) GetId() int64 {
@@ -463,7 +592,7 @@ type UserInfoReq struct {
 
 func (x *UserInfoReq) Reset() {
 	*x = UserInfoReq{}
-	mi := &file_api_user_v1_user_proto_msgTypes[8]
+	mi := &file_api_user_v1_user_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -475,7 +604,7 @@ func (x *UserInfoReq) String() string {
 func (*UserInfoReq) ProtoMessage() {}
 
 func (x *UserInfoReq) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_user_proto_msgTypes[8]
+	mi := &file_api_user_v1_user_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -488,7 +617,7 @@ func (x *UserInfoReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserInfoReq.ProtoReflect.Descriptor instead.
 func (*UserInfoReq) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_user_proto_rawDescGZIP(), []int{8}
+	return file_api_user_v1_user_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *UserInfoReq) GetId() int64 {
@@ -507,7 +636,7 @@ type UserInfoRes struct {
 
 func (x *UserInfoRes) Reset() {
 	*x = UserInfoRes{}
-	mi := &file_api_user_v1_user_proto_msgTypes[9]
+	mi := &file_api_user_v1_user_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -519,7 +648,7 @@ func (x *UserInfoRes) String() string {
 func (*UserInfoRes) ProtoMessage() {}
 
 func (x *UserInfoRes) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_user_proto_msgTypes[9]
+	mi := &file_api_user_v1_user_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -532,7 +661,7 @@ func (x *UserInfoRes) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserInfoRes.ProtoReflect.Descriptor instead.
 func (*UserInfoRes) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_user_proto_rawDescGZIP(), []int{9}
+	return file_api_user_v1_user_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *UserInfoRes) GetUserInfo() *UserInfoBase {
@@ -548,15 +677,14 @@ type UserInfoBase struct {
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`     //昵称
 	Avatar        string                 `protobuf:"bytes,3,opt,name=avatar,proto3" json:"avatar,omitempty"` //头像
 	Sex           int32                  `protobuf:"varint,4,opt,name=sex,proto3" json:"sex,omitempty"`      // 男1 女0
-	Phone         string                 `protobuf:"bytes,5,opt,name=phone,proto3" json:"phone,omitempty"`   // 手机号
-	Role          string                 `protobuf:"bytes,6,opt,name=role,proto3" json:"role,omitempty"`     // 角色 user/admin
+	Role          string                 `protobuf:"bytes,5,opt,name=role,proto3" json:"role,omitempty"`     // 角色 user/admin
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UserInfoBase) Reset() {
 	*x = UserInfoBase{}
-	mi := &file_api_user_v1_user_proto_msgTypes[10]
+	mi := &file_api_user_v1_user_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -568,7 +696,7 @@ func (x *UserInfoBase) String() string {
 func (*UserInfoBase) ProtoMessage() {}
 
 func (x *UserInfoBase) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_user_proto_msgTypes[10]
+	mi := &file_api_user_v1_user_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -581,7 +709,7 @@ func (x *UserInfoBase) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserInfoBase.ProtoReflect.Descriptor instead.
 func (*UserInfoBase) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_user_proto_rawDescGZIP(), []int{10}
+	return file_api_user_v1_user_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *UserInfoBase) GetId() int64 {
@@ -612,13 +740,6 @@ func (x *UserInfoBase) GetSex() int32 {
 	return 0
 }
 
-func (x *UserInfoBase) GetPhone() string {
-	if x != nil {
-		return x.Phone
-	}
-	return ""
-}
-
 func (x *UserInfoBase) GetRole() string {
 	if x != nil {
 		return x.Role
@@ -630,47 +751,57 @@ var File_api_user_v1_user_proto protoreflect.FileDescriptor
 
 const file_api_user_v1_user_proto_rawDesc = "" +
 	"\n" +
-	"\x16api/user/v1/user.proto\x12\auser.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\"B\n" +
-	"\x10UserInfoLoginReq\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1a\n" +
-	"\bpassword\x18\x02 \x01(\tR\bpassword\"m\n" +
+	"\x16api/user/v1/user.proto\x12\auser.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x17validate/validate.proto\"T\n" +
+	"\x10UserInfoLoginReq\x12\x1b\n" +
+	"\x04name\x18\x01 \x01(\tB\a\xfaB\x04r\x02\x10\x03R\x04name\x12#\n" +
+	"\bpassword\x18\x02 \x01(\tB\a\xfaB\x04r\x02\x10\x06R\bpassword\"m\n" +
 	"\x10UserInfoLoginRes\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12\x14\n" +
 	"\x05token\x18\x02 \x01(\tR\x05token\x12\x1b\n" +
 	"\texpire_in\x18\x03 \x01(\rR\bexpireIn\x12\x12\n" +
-	"\x04role\x18\x04 \x01(\tR\x04role\"\x90\x01\n" +
-	"\x0fUserRegisterReq\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1a\n" +
-	"\bpassword\x18\x02 \x01(\tR\bpassword\x12\x16\n" +
-	"\x06avatar\x18\x03 \x01(\tR\x06avatar\x12\x10\n" +
-	"\x03sex\x18\x04 \x01(\x05R\x03sex\x12#\n" +
-	"\rsecret_answer\x18\x05 \x01(\tR\fsecretAnswer\"!\n" +
+	"\x04role\x18\x04 \x01(\tR\x04role\"\xb6\x01\n" +
+	"\x0fUserRegisterReq\x12\x1b\n" +
+	"\x04name\x18\x01 \x01(\tB\a\xfaB\x04r\x02\x10\x03R\x04name\x12#\n" +
+	"\bpassword\x18\x02 \x01(\tB\a\xfaB\x04r\x02\x10\x06R\bpassword\x12\x16\n" +
+	"\x06avatar\x18\x03 \x01(\tR\x06avatar\x12\x1b\n" +
+	"\x03sex\x18\x04 \x01(\x05B\t\xfaB\x06\x1a\x040\x000\x01R\x03sex\x12,\n" +
+	"\rsecret_answer\x18\x05 \x01(\tB\a\xfaB\x04r\x02\x10\x01R\fsecretAnswer\"!\n" +
 	"\x0fUserRegisterRes\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\"_\n" +
-	"\x19UserInfoUpdatePasswordReq\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x16\n" +
-	"\x06answer\x18\x02 \x01(\tR\x06answer\x12\x1a\n" +
-	"\bpassword\x18\x03 \x01(\tR\bpassword\"+\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\"\xd9\x01\n" +
+	"\x10AdminRegisterReq\x12\x1b\n" +
+	"\x04name\x18\x01 \x01(\tB\a\xfaB\x04r\x02\x10\x03R\x04name\x12#\n" +
+	"\bpassword\x18\x02 \x01(\tB\a\xfaB\x04r\x02\x10\x06R\bpassword\x12\x16\n" +
+	"\x06avatar\x18\x03 \x01(\tR\x06avatar\x12\x1b\n" +
+	"\x03sex\x18\x04 \x01(\x05B\t\xfaB\x06\x1a\x040\x000\x01R\x03sex\x12,\n" +
+	"\rsecret_answer\x18\x05 \x01(\tB\a\xfaB\x04r\x02\x10\x01R\fsecretAnswer\x12 \n" +
+	"\x04role\x18\x06 \x01(\tB\f\xfaB\tr\a\n" +
+	"\x05adminR\x04role\"\"\n" +
+	"\x10AdminRegisterRes\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\"z\n" +
+	"\x19UserInfoUpdatePasswordReq\x12\x17\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xfaB\x04\"\x02 \x00R\x02id\x12\x1f\n" +
+	"\x06answer\x18\x02 \x01(\tB\a\xfaB\x04r\x02\x10\x06R\x06answer\x12#\n" +
+	"\bpassword\x18\x03 \x01(\tB\a\xfaB\x04r\x02\x10\x06R\bpassword\"+\n" +
 	"\x19UserInfoUpdatePasswordRes\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\"G\n" +
-	"\x11UserInfoUpdateReq\x122\n" +
-	"\tuser_info\x18\x01 \x01(\v2\x15.user.v1.UserInfoBaseR\buserInfo\"#\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\"Q\n" +
+	"\x11UserInfoUpdateReq\x12<\n" +
+	"\tuser_info\x18\x01 \x01(\v2\x15.user.v1.UserInfoBaseB\b\xfaB\x05\x8a\x01\x02\x10\x01R\buserInfo\"#\n" +
 	"\x11UserInfoUpdateRes\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\"\x1d\n" +
-	"\vUserInfoReq\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\"A\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\"&\n" +
+	"\vUserInfoReq\x12\x17\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xfaB\x04\"\x02 \x00R\x02id\"A\n" +
 	"\vUserInfoRes\x122\n" +
-	"\tuser_info\x18\x01 \x01(\v2\x15.user.v1.UserInfoBaseR\buserInfo\"\x86\x01\n" +
+	"\tuser_info\x18\x01 \x01(\v2\x15.user.v1.UserInfoBaseR\buserInfo\"p\n" +
 	"\fUserInfoBase\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
 	"\x06avatar\x18\x03 \x01(\tR\x06avatar\x12\x10\n" +
-	"\x03sex\x18\x04 \x01(\x05R\x03sex\x12\x14\n" +
-	"\x05phone\x18\x05 \x01(\tR\x05phone\x12\x12\n" +
-	"\x04role\x18\x06 \x01(\tR\x04role2\x80\x04\n" +
+	"\x03sex\x18\x04 \x01(\x05R\x03sex\x12\x12\n" +
+	"\x04role\x18\x05 \x01(\tR\x04role2\xe6\x04\n" +
 	"\vUserService\x12X\n" +
 	"\x05Login\x12\x19.user.v1.UserInfoLoginReq\x1a\x19.user.v1.UserInfoLoginRes\"\x19\x82\xd3\xe4\x93\x02\x13:\x01*\"\x0e/v1/user/login\x12`\n" +
-	"\fUserRegister\x12\x18.user.v1.UserRegisterReq\x1a\x18.user.v1.UserRegisterRes\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/user/register\x12|\n" +
+	"\fUserRegister\x12\x18.user.v1.UserRegisterReq\x1a\x18.user.v1.UserRegisterRes\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/user/register\x12d\n" +
+	"\rAdminRegister\x12\x19.user.v1.AdminRegisterReq\x1a\x19.user.v1.AdminRegisterRes\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/v1/admin/register\x12|\n" +
 	"\x0eUpdatePassword\x12\".user.v1.UserInfoUpdatePasswordReq\x1a\".user.v1.UserInfoUpdatePasswordRes\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/user/updatepassword\x12`\n" +
 	"\n" +
 	"UpdateInfo\x12\x1a.user.v1.UserInfoUpdateReq\x1a\x1a.user.v1.UserInfoUpdateRes\"\x1a\x82\xd3\xe4\x93\x02\x14:\x01*\"\x0f/v1/user/update\x12U\n" +
@@ -688,35 +819,39 @@ func file_api_user_v1_user_proto_rawDescGZIP() []byte {
 	return file_api_user_v1_user_proto_rawDescData
 }
 
-var file_api_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_api_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_api_user_v1_user_proto_goTypes = []any{
 	(*UserInfoLoginReq)(nil),          // 0: user.v1.UserInfoLoginReq
 	(*UserInfoLoginRes)(nil),          // 1: user.v1.UserInfoLoginRes
 	(*UserRegisterReq)(nil),           // 2: user.v1.UserRegisterReq
 	(*UserRegisterRes)(nil),           // 3: user.v1.UserRegisterRes
-	(*UserInfoUpdatePasswordReq)(nil), // 4: user.v1.UserInfoUpdatePasswordReq
-	(*UserInfoUpdatePasswordRes)(nil), // 5: user.v1.UserInfoUpdatePasswordRes
-	(*UserInfoUpdateReq)(nil),         // 6: user.v1.UserInfoUpdateReq
-	(*UserInfoUpdateRes)(nil),         // 7: user.v1.UserInfoUpdateRes
-	(*UserInfoReq)(nil),               // 8: user.v1.UserInfoReq
-	(*UserInfoRes)(nil),               // 9: user.v1.UserInfoRes
-	(*UserInfoBase)(nil),              // 10: user.v1.UserInfoBase
+	(*AdminRegisterReq)(nil),          // 4: user.v1.AdminRegisterReq
+	(*AdminRegisterRes)(nil),          // 5: user.v1.AdminRegisterRes
+	(*UserInfoUpdatePasswordReq)(nil), // 6: user.v1.UserInfoUpdatePasswordReq
+	(*UserInfoUpdatePasswordRes)(nil), // 7: user.v1.UserInfoUpdatePasswordRes
+	(*UserInfoUpdateReq)(nil),         // 8: user.v1.UserInfoUpdateReq
+	(*UserInfoUpdateRes)(nil),         // 9: user.v1.UserInfoUpdateRes
+	(*UserInfoReq)(nil),               // 10: user.v1.UserInfoReq
+	(*UserInfoRes)(nil),               // 11: user.v1.UserInfoRes
+	(*UserInfoBase)(nil),              // 12: user.v1.UserInfoBase
 }
 var file_api_user_v1_user_proto_depIdxs = []int32{
-	10, // 0: user.v1.UserInfoUpdateReq.user_info:type_name -> user.v1.UserInfoBase
-	10, // 1: user.v1.UserInfoRes.user_info:type_name -> user.v1.UserInfoBase
+	12, // 0: user.v1.UserInfoUpdateReq.user_info:type_name -> user.v1.UserInfoBase
+	12, // 1: user.v1.UserInfoRes.user_info:type_name -> user.v1.UserInfoBase
 	0,  // 2: user.v1.UserService.Login:input_type -> user.v1.UserInfoLoginReq
 	2,  // 3: user.v1.UserService.UserRegister:input_type -> user.v1.UserRegisterReq
-	4,  // 4: user.v1.UserService.UpdatePassword:input_type -> user.v1.UserInfoUpdatePasswordReq
-	6,  // 5: user.v1.UserService.UpdateInfo:input_type -> user.v1.UserInfoUpdateReq
-	8,  // 6: user.v1.UserService.GetUserInfo:input_type -> user.v1.UserInfoReq
-	1,  // 7: user.v1.UserService.Login:output_type -> user.v1.UserInfoLoginRes
-	3,  // 8: user.v1.UserService.UserRegister:output_type -> user.v1.UserRegisterRes
-	5,  // 9: user.v1.UserService.UpdatePassword:output_type -> user.v1.UserInfoUpdatePasswordRes
-	7,  // 10: user.v1.UserService.UpdateInfo:output_type -> user.v1.UserInfoUpdateRes
-	9,  // 11: user.v1.UserService.GetUserInfo:output_type -> user.v1.UserInfoRes
-	7,  // [7:12] is the sub-list for method output_type
-	2,  // [2:7] is the sub-list for method input_type
+	4,  // 4: user.v1.UserService.AdminRegister:input_type -> user.v1.AdminRegisterReq
+	6,  // 5: user.v1.UserService.UpdatePassword:input_type -> user.v1.UserInfoUpdatePasswordReq
+	8,  // 6: user.v1.UserService.UpdateInfo:input_type -> user.v1.UserInfoUpdateReq
+	10, // 7: user.v1.UserService.GetUserInfo:input_type -> user.v1.UserInfoReq
+	1,  // 8: user.v1.UserService.Login:output_type -> user.v1.UserInfoLoginRes
+	3,  // 9: user.v1.UserService.UserRegister:output_type -> user.v1.UserRegisterRes
+	5,  // 10: user.v1.UserService.AdminRegister:output_type -> user.v1.AdminRegisterRes
+	7,  // 11: user.v1.UserService.UpdatePassword:output_type -> user.v1.UserInfoUpdatePasswordRes
+	9,  // 12: user.v1.UserService.UpdateInfo:output_type -> user.v1.UserInfoUpdateRes
+	11, // 13: user.v1.UserService.GetUserInfo:output_type -> user.v1.UserInfoRes
+	8,  // [8:14] is the sub-list for method output_type
+	2,  // [2:8] is the sub-list for method input_type
 	2,  // [2:2] is the sub-list for extension type_name
 	2,  // [2:2] is the sub-list for extension extendee
 	0,  // [0:2] is the sub-list for field type_name
@@ -733,7 +868,7 @@ func file_api_user_v1_user_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_user_v1_user_proto_rawDesc), len(file_api_user_v1_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

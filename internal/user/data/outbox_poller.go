@@ -7,8 +7,6 @@ import (
 	"time"
 
 	"github.com/segmentio/kafka-go"
-	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
 
 	"shop/internal/user/biz"
 	"shop/internal/user/conf"
@@ -56,7 +54,6 @@ func NewOutboxPoller(repo biz.OutboxRepo, producer *kafka.Writer, logger *slog.L
 // Start begins the polling loop in a background goroutine.
 func (p *OutboxPoller) Start(ctx context.Context) {
 	p.logger.Info(fmt.Sprintf("outbox poller started, interval=%v batch=%d max_retries=%d", p.interval, p.batch, maxRetries))
-
 	ticker := time.NewTicker(p.interval)
 	defer ticker.Stop()
 
@@ -72,7 +69,7 @@ func (p *OutboxPoller) Start(ctx context.Context) {
 }
 
 func (p *OutboxPoller) flush(ctx context.Context) {
-	entries, err := p.repo.FetchPending(ctx, p.batch)
+	entries, err := p.repo.ClaimPending(ctx, p.batch)
 	if err != nil {
 		p.logger.Error(fmt.Sprintf("outbox fetch error: %v", err))
 		return
@@ -102,14 +99,8 @@ func (p *OutboxPoller) flush(ctx context.Context) {
 			}
 			continue
 		}
-		// Best-effort mark sent. If crash here, consumer must be idempotent
-		// (use msg_key / event_id for dedup).
 		if err := p.repo.MarkSent(ctx, e.ID); err != nil {
 			p.logger.Error(fmt.Sprintf("outbox mark_sent error id=%d: %v", e.ID, err))
 		}
 	}
 }
-
-// Ensure gorm imports used.
-var _ = gorm.Expr
-var _ = clause.Locking{}

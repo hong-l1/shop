@@ -17,8 +17,8 @@ type Data struct{ db *gorm.DB }
 
 func (d *Data) DB(ctx context.Context) *gorm.DB { return d.db.WithContext(ctx) }
 
-func NewData(logger *slog.Logger) (*Data, func(), error) {
-	db, _ := gorm.Open(mysql.Open("root:root@tcp(43.142.57.35:13316)/shop_aftersale?parseTime=True&loc=Local"), &gorm.Config{})
+func NewData(dsn string, logger *slog.Logger) (*Data, func(), error) {
+	db, _ := gorm.Open(mysql.Open(dsn), &gorm.Config{})
 	d := &Data{db: db}
 	return d, func() { sqlDB, _ := d.db.DB(); sqlDB.Close() }, nil
 }

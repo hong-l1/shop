@@ -1,10 +1,10 @@
 server:
   http:
-    addr: 0.0.0.0:8000
-    timeout: 1s
+    addr: 0.0.0.0:8006
+    timeout: 5s
   grpc:
-    addr: 0.0.0.0:9000
-    timeout: 1s
+    addr: 0.0.0.0:9006
+    timeout: 5s
 data:
   database:
     driver: mysql
@@ -17,3 +17,7 @@ data:
 #  brokers:
 #    - "43.142.57.35:9092"
 #  topic: ""
+etcd:
+  endpoints:
+    - "43.142.57.35:2379"
+  dialTimeout: 5s

@@ -6,25 +6,34 @@ package main
 
 import (
 	"log/slog"
+
 	"github.com/go-kratos/kratos/contrib/registry/etcd/v3"
 	"github.com/go-kratos/kratos/v3"
+	"google.golang.org/grpc"
+
 	"shop/internal/flashsale/biz"
 	"shop/internal/flashsale/data"
 	"shop/internal/flashsale/server"
 	"shop/internal/flashsale/service"
+
 	_ "go.uber.org/automaxprocs"
 )
 
-func wireApp(reg *etcd.Registry, logger *slog.Logger) (*kratos.App, func(), error) {
-	rdb, err := data.NewRedis(logger)
-	if err != nil { return nil, nil, err }
+func wireApp(redisAddr string, orderConn grpc.ClientConnInterface, reg *etcd.Registry, logger *slog.Logger) (*kratos.App, func(), error) {
+	rdb, err := data.NewRedis(redisAddr, logger)
+	if err != nil {
+		return nil, nil, err
+	}
 	dataData, cleanup, err := data.NewData(rdb, logger)
-	if err != nil { return nil, nil, err }
+	if err != nil {
+		return nil, nil, err
+	}
 	_ = dataData
-	flashSaleUsecase := biz.NewFlashSaleUsecase(rdb)
-	flashSaleServiceService := service.NewFlashSaleServiceService(flashSaleUsecase)
-	grpcServer := server.NewGRPCServer(flashSaleServiceService)
-	httpServer := server.NewHTTPServer(flashSaleServiceService)
+	orderClient := biz.NewOrderClient(orderConn)
+	flashsaleUsecase := biz.NewFlashSaleUsecase(rdb, orderClient)
+	flashsaleServiceService := service.NewFlashSaleServiceService(flashsaleUsecase)
+	grpcServer := server.NewGRPCServer(flashsaleServiceService)
+	httpServer := server.NewHTTPServer(flashsaleServiceService)
 	app := newApp(logger, grpcServer, httpServer, reg)
 	return app, func() { cleanup() }, nil
 }

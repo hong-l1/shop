@@ -175,7 +175,6 @@ message ReceiveCouponRes {
 
 message UseCouponReq {
   int64 id       = 1;    // 用户优惠券ID
-  int64 order_id = 2;    // 关联订单ID
 }
 
 message UseCouponRes {}
@@ -227,13 +226,6 @@ message UserCouponInfo {
   int64         id          = 1;
   int64         user_id     = 2;
   int64         coupon_id   = 3;
-  string        coupon_name = 4;   // 券名称(冗余)
-  int64         amount      = 5;   // 优惠金额(分)
-  int64         min_amount  = 6;   // 最低消费(分)
-  int64         goods_id    = 7;   // 限定商品ID
-  CouponStatus  status      = 8;   // 状态
-  int64         order_id    = 9;   // 使用的订单ID
-  int64         used_at     = 10;  // 使用时间(unix毫秒)
-  int64         expire_at   = 11;  // 过期时间(unix毫秒)
-  int64         created_at  = 12;  // 领取时间(unix毫秒)
+  CouponStatus  status      = 4;   // 状态
+  int64         expire_at   = 5;   // 过期时间(unix毫秒)
 }

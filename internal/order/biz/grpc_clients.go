@@ -63,10 +63,10 @@ func ClearUserCartGRPC(ctx context.Context, c *GRPCClients, userID int64) error 
 }
 
 // MarkCouponUsedGRPC marks a user coupon as used via gRPC.
-func MarkCouponUsedGRPC(ctx context.Context, c *GRPCClients, userCouponID int64, orderID int64) error {
+func MarkCouponUsedGRPC(ctx context.Context, c *GRPCClients, userCouponID int64) error {
 	if userCouponID <= 0 {
 		return nil
 	}
-	_, err := c.CouponClient().Use(ctx, &couponV1.UseCouponReq{Id: userCouponID, OrderId: orderID})
+	_, err := c.CouponClient().Use(ctx, &couponV1.UseCouponReq{Id: userCouponID})
 	return err
 }

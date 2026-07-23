@@ -19,8 +19,7 @@ func NewData(rdb *redis.Client, logger *slog.Logger) (*Data, func(), error) {
 	return d, func() { d.RDB.Close() }, nil
 }
 
-func NewRedis(logger *slog.Logger) (*redis.Client, error) {
-	rdb := redis.NewClient(&redis.Options{Addr: "43.142.57.35:6379"})
-	logger.Info("redis connected", "addr", "43.142.57.35:6379")
+func NewRedis(redisAddr string, logger *slog.Logger) (*redis.Client, error) {
+	rdb := redis.NewClient(&redis.Options{Addr: redisAddr})
 	return rdb, nil
 }

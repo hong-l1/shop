@@ -4,24 +4,32 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"strconv"
 	"time"
 
 	"github.com/go-mysql-org/go-mysql/mysql"
 	"github.com/go-mysql-org/go-mysql/replication"
+	"github.com/redis/go-redis/v9"
 	"shop/internal/search/conf"
 )
 
 // BinlogSyncer listens to MySQL binlog and syncs goods changes to ES.
 type BinlogSyncer struct {
-	cfg      *conf.Binlog
-	usecase  *SearchUsecase
-	syncer   *replication.BinlogSyncer
-	logger   *slog.Logger
+	cfg     *conf.Binlog
+	usecase *SearchUsecase
+	syncer  *replication.BinlogSyncer
+	logger  *slog.Logger
+	rdb     *redis.Client // Redis for position persistence
 }
 
 // NewBinlogSyncer creates a BinlogSyncer.
-func NewBinlogSyncer(cfg *conf.Binlog, usecase *SearchUsecase, logger *slog.Logger) *BinlogSyncer {
-	return &BinlogSyncer{cfg: cfg, usecase: usecase, logger: logger}
+func NewBinlogSyncer(cfg *conf.Binlog, usecase *SearchUsecase, logger *slog.Logger, rdb *redis.Client) *BinlogSyncer {
+	return &BinlogSyncer{cfg: cfg, usecase: usecase, logger: logger, rdb: rdb}
+}
+
+// positionKey returns the Redis key for storing the binlog position.
+func (s *BinlogSyncer) positionKey() string {
+	return fmt.Sprintf("binlog:pos:%s:%s", s.cfg.GetDatabase(), s.cfg.GetTable())
 }
 
 // Start begins the binlog sync in a background goroutine.
@@ -38,7 +46,7 @@ func (s *BinlogSyncer) Start(ctx context.Context) {
 	syncer := replication.NewBinlogSyncer(cfg)
 	s.syncer = syncer
 
-	pos, err := s.loadPosition()
+	pos, err := s.loadPosition(ctx)
 	if err != nil {
 		s.logger.Warn("failed to load binlog position, starting from current", "err", err)
 		pos = mysql.Position{}
@@ -62,8 +70,8 @@ func (s *BinlogSyncer) Start(ctx context.Context) {
 			continue
 		}
 
-		// Save position after each event
-		s.savePosition(ev.Header.LogPos)
+		// Save position after each event to Redis
+		s.savePosition(ctx, ev.Header.LogPos)
 
 		switch e := ev.Event.(type) {
 		case *replication.RowsEvent:
@@ -101,9 +109,8 @@ func (s *BinlogSyncer) handleRowsEvent(ctx context.Context, eventType replicatio
 		}
 
 	case replication.UPDATE_ROWS_EVENTv1, replication.UPDATE_ROWS_EVENTv2:
-		// Rows come in pairs: [old, new, old, new, ...]
 		for i := 0; i+1 < len(rows); i += 2 {
-			doc := parseRow(rows[i+1], fields) // use new data
+			doc := parseRow(rows[i+1], fields)
 			if doc != nil && doc.ID > 0 {
 				if err := s.usecase.IndexGoods(ctx, doc); err != nil {
 					s.logger.Error("update index goods failed", "id", doc.ID, "err", err)
@@ -151,14 +158,69 @@ func parseRow(row []interface{}, fields []string) *GoodsDoc {
 	}
 }
 
-func (s *BinlogSyncer) loadPosition() (mysql.Position, error) {
-	// In production, persist position to a file/redis.
-	// For now, start from current binlog position.
-	return mysql.Position{}, nil
+// loadPosition loads the saved binlog position from Redis.
+// Returns an empty position if nothing has been persisted yet.
+func (s *BinlogSyncer) loadPosition(ctx context.Context) (mysql.Position, error) {
+	if s.rdb == nil {
+		return mysql.Position{}, fmt.Errorf("redis not configured")
+	}
+
+	key := s.positionKey()
+	data, err := s.rdb.HGetAll(ctx, key).Result()
+	if err != nil {
+		return mysql.Position{}, err
+	}
+	if len(data) == 0 {
+		return mysql.Position{}, fmt.Errorf("no saved position")
+	}
+
+	pos := mysql.Position{}
+	if name, ok := data["name"]; ok {
+		pos.Name = name
+	}
+	if posStr, ok := data["pos"]; ok {
+		p, err := strconv.ParseUint(posStr, 10, 32)
+		if err != nil {
+			return mysql.Position{}, err
+		}
+		pos.Pos = uint32(p)
+	}
+	if pos.Name == "" {
+		return mysql.Position{}, fmt.Errorf("incomplete saved position")
+	}
+
+	s.logger.Info("loaded binlog position from redis", "name", pos.Name, "pos", pos.Pos)
+	return pos, nil
 }
 
-func (s *BinlogSyncer) savePosition(pos uint32) {
-	// In production, persist position for crash recovery.
+// savePosition persists the current binlog position to Redis.
+// Only saves if position name (binlog filename) is known.
+func (s *BinlogSyncer) savePosition(ctx context.Context, logPos uint32) {
+	if s.rdb == nil {
+		return
+	}
+
+	// We need the binlog filename from the streamer, but LogPos alone isn't enough.
+	// Save position with whatever we have — the streamer internally tracks the full position.
+	// For crash recovery, we save periodically via the header's LogPos.
+	// The actual file name comes from the syncer's internal state.
+	// This is a best-effort save: the real file name is in the syncer state.
+	// We use the cached last known filename.
+	if logPos == 0 {
+		return
+	}
+
+	// Get current binlog filename from the syncer's position
+	pos := s.syncer.GetNextPosition()
+	if pos.Name == "" {
+		return
+	}
+
+	key := s.positionKey()
+	s.rdb.HSet(ctx, key,
+		"name", pos.Name,
+		"pos", pos.Pos,
+	)
 }
 
 // ========== row conversion helpers ==========
